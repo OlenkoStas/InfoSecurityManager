@@ -2,6 +2,12 @@
 
 namespace InfoSecurityManager.Models
 {
+    /// <summary>
+    /// Призначена для обліку та управління інформаційними активами, які використовуються в організації.
+    /// Забезпечує збереження інформації про назву активу, його опис, категорію, рівень конфіденційності та поточний статус.
+    /// За допомогою цієї моделі можна вести централізований перелік інформаційних ресурсів, 
+    /// контролювати їхній стан і визначати рівень важливості для забезпечення інформаційної безпеки.
+    /// </summary>
     public class Asset
     {
         public int Id { get; set; }
@@ -31,7 +37,7 @@ namespace InfoSecurityManager.Models
         /// </summary>
         [Required]
         [StringLength(30)]
-        public string ConfidentalityLevel { get; set; } = "Загальний";
+        public string ConfidentialityLevel { get; set; } = "Загальний";
 
         /// <summary>
         /// Поточний стан
