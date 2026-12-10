@@ -1,0 +1,78 @@
+﻿@{
+    ViewData["Title"] = "Панель управління";
+}
+
+<div class="container-fluid">
+    <h2 class="mb-4">Панель управління інформаційною безпекою</h2>
+
+    <div class="row g-4">
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm border-primary h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Інформаційні активи</h5>
+                    <h2 class="text-primary">@ViewBag.AssetsCount</h2>
+                    <a asp-controller="Assets" asp-action="Index"
+                       class="btn btn-outline-primary btn-sm">
+                        Переглянути
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm border-danger h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Інциденти</h5>
+                    <h2 class="text-danger">@ViewBag.IncidentsCount</h2>
+                    <a asp-controller="Incidents" asp-action="Index"
+                       class="btn btn-outline-danger btn-sm">
+                        Переглянути
+                    </a>
+                    <p class="text-muted mb-2">
+                        Незакриті: @ViewBag.OpenIncidentsCount
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm border-success h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Заходи безпеки</h5>
+                    <h2 class="text-success">@ViewBag.SecurityMeasuresCount</h2>
+                    <a asp-controller="SecurityMeasures" asp-action="Index"
+                       class="btn btn-outline-success btn-sm">
+                        Переглянути
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="card shadow-sm border-info h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Журнал аудиту</h5>
+                    <h2 class="text-info">@ViewBag.AuditLogsCount</h2>
+                    <a asp-controller="AuditLogs" asp-action="Index"
+                       class="btn btn-outline-info btn-sm">
+                        Переглянути
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <h5 class="card-title">Призначення системи</h5>
+            <p class="mb-0">
+                InfoSecurity Manager — програмне забезпечення для обліку
+                інформаційних активів, реєстрації інцидентів,
+                контролю заходів інформаційної безпеки та ведення
+                журналу аудиту дій користувачів.
+            </p>
+        </div>
+    </div>
+</div>
