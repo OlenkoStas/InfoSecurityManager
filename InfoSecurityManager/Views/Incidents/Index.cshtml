@@ -1,0 +1,89 @@
+@model IEnumerable<InfoSecurityManager.Models.Incident>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Title)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IncidentType)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Severity)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Status)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.DetectedAt)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ResolvedAt)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ReportedBy)
+            </th>
+            @* <th>
+                @Html.DisplayNameFor(model => model.AssetId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Asset)
+            </th> *@
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.Title)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Description)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.IncidentType)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Severity)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Status)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.DetectedAt)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.ResolvedAt)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.ReportedBy)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.AssetId)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Asset)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
