@@ -52,7 +52,7 @@ public class IncidentsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,Title,Description,IncidentType,Severity,Status,DetectedAt,ResolvedAt,ReportedBy,AssetId")] Incident incident)
     {
-        if (ModelState.IsValid)
+        if (ModelState.IsValid && IncidentExists(incident.AssetId))
         {
             _context.Add(incident);
             await _context.SaveChangesAsync();
