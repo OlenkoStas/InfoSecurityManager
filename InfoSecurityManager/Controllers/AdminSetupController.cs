@@ -34,11 +34,10 @@ namespace InfoSecurityManager.Controllers
         }
 
         [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> Index()
         {
-            var admin = await _userManager.GetUsersInRoleAsync("Адміністратор"); //TODO change to table or enum
-
-            if (admin.Count > 0)
+            if (await IsAdminExist())
                 return NotFound();
 
             return View();
@@ -74,9 +73,7 @@ namespace InfoSecurityManager.Controllers
 
             await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
-            var administrators = await _userManager.GetUsersInRoleAsync("Administrator");
-
-            if (administrators.Count > 0)
+            if (await IsAdminExist())
                 return NotFound();
 
             if (!await _roleManager.RoleExistsAsync("Administrator"))
@@ -118,5 +115,9 @@ namespace InfoSecurityManager.Controllers
             return RedirectToAction("Index", "Dashboard");
         }
 
+        private async Task<bool> IsAdminExist()
+        {
+            return (await _userManager.GetUsersInRoleAsync("Administrator")).Count > 0;
+        }
     }
 }
