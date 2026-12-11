@@ -13,7 +13,7 @@ namespace InfoSecurityManager.Services
             _httpContextAccessor = accessor;
         }
 
-        public async Task LogAsync(string action, string details)
+        public async Task LogAsync(string action, string details, string? userName = null)
         {
             var httpContext = _httpContextAccessor.HttpContext;
 
@@ -21,7 +21,7 @@ namespace InfoSecurityManager.Services
             {
                 Action = action,
                 Details = details,
-                UserName = httpContext?.User?.Identity?.Name ?? "Анонімний користувач",
+                UserName = userName ?? httpContext?.User?.Identity?.Name ?? "Анонімний користувач",
                 Timestamp = DateTime.UtcNow,
                 IpAddress = httpContext?.Connection?.RemoteIpAddress?.ToString()
             };
