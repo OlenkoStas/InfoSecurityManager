@@ -1,10 +1,13 @@
 
+using InfoSecurityManager.Data;
+using InfoSecurityManager.Models;
+using InfoSecurityManager.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using InfoSecurityManager.Models;
-using InfoSecurityManager.Data;
-using InfoSecurityManager.Services;
 
+
+[Authorize]
 public class AssetsController : Controller
 {
     private readonly ApplicationDbContext _context;

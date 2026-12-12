@@ -2,9 +2,11 @@
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Models;
 using InfoSecurityManager.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
+[Authorize]
 public class SecurityMeasuresController : Controller
 {
     private readonly ApplicationDbContext _context;
