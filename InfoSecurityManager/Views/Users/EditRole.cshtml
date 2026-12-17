@@ -1,0 +1,92 @@
+﻿@model InfoSecurityManager.ViewModels.EditUserRoleViewModel
+
+@{
+    ViewData["Title"] = "Зміна ролі користувача";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2>
+            <i class="bi bi-person-gear me-2"></i>
+            Зміна ролі користувача
+        </h2>
+        <p class="text-muted">
+            Керування правами доступу до системи
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <strong>Інформація про користувача</strong>
+        </div>
+
+        <div class="card-body">
+
+            <div class="mb-3">
+                <label class="form-label">Електронна пошта</label>
+                <input class="form-control"
+                       value="@Model.Email"
+                       readonly />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Поточна роль</label>
+
+                <div>
+                    @foreach (var role in Model.CurrentRoles)
+                    {
+                        <span class="badge bg-secondary me-1">
+                            @(role == "Administrator" ? "Адміністратор" : "Користувач")
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <hr />
+
+            <form asp-action="EditRole" method="post">
+
+                <input type="hidden" asp-for="UserId" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SelectedRole"
+                           class="form-label"></label>
+
+                    <select asp-for="SelectedRole"
+                            class="form-select">
+                        <option value="User">Користувач</option>
+                        <option value="Administrator">Адміністратор</option>
+                    </select>
+
+                    <span asp-validation-for="SelectedRole"
+                          class="text-danger">
+                    </span>
+                </div>
+
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Зміна ролі змінює права доступу користувача до системи.
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Зберегти зміни
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Назад
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>

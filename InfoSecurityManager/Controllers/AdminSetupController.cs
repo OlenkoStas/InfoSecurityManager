@@ -1,6 +1,6 @@
 ﻿using InfoSecurityManager.Data;
-using InfoSecurityManager.Models;
 using InfoSecurityManager.Services;
+using InfoSecurityManager.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -14,13 +14,13 @@ namespace InfoSecurityManager.Controllers
     [AllowAnonymous]
     public class AdminSetupController : Controller
     {
-        private readonly UserManager<IdentityUser> _userManager;
+        private readonly UserManager<ApplicationUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ApplicationDbContext _context;
         private readonly IConfiguration _configuration;
         private readonly AuditService _auditService;
 
-        public AdminSetupController(UserManager<IdentityUser> userManager,
+        public AdminSetupController(UserManager<ApplicationUser> userManager,
             RoleManager<IdentityRole> roleManager,
             ApplicationDbContext dbContext,
             IConfiguration configuration,
