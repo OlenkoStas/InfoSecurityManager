@@ -1,6 +1,6 @@
 ﻿using InfoSecurityManager.Data;
-using InfoSecurityManager.Models;
 using InfoSecurityManager.Services;
+using InfoSecurityManager.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;

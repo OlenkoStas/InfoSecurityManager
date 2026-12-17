@@ -68,6 +68,17 @@
                             </a>
                         </li>
 
+                        @if (User.IsInRole("Administrator"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Users"
+                                   asp-action="Index">
+                                    <i class="bi bi-people"></i>
+                                    Користувачі
+                                </a>
+                            </li>
+                        }
                     </ul>
 
                     <partial name="_LoginPartial" />
