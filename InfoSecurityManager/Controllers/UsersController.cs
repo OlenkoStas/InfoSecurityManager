@@ -177,9 +177,7 @@ namespace InfoSecurityManager.Controllers
 
             if (result.Succeeded)
             {
-                await _auditService.LogAsync(
-                    "Блокування користувача",
-                    $"Заблоковано обліковий запис {user.Email}.");
+                await _auditService.LogAsync("Блокування користувача",$"Заблоковано обліковий запис {user.Email}.");
 
                 TempData["Success"] = $"Користувача {user.Email} заблоковано.";
             }
@@ -205,14 +203,11 @@ namespace InfoSecurityManager.Controllers
             if (user == null)
                 return NotFound();
 
-            var result = await _userManager.SetLockoutEndDateAsync(
-                user, null);
+            var result = await _userManager.SetLockoutEndDateAsync(user, null);
 
             if (result.Succeeded)
             {
-                await _auditService.LogAsync(
-                    "Розблокування користувача",
-                    $"Розблоковано обліковий запис {user.Email}.");
+                await _auditService.LogAsync("Розблокування користувача",$"Розблоковано обліковий запис {user.Email}.");
 
                 TempData["Success"] = $"Користувача {user.Email} розблоковано.";
             }
