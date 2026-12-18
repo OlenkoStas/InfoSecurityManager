@@ -1,4 +1,5 @@
 ﻿using InfoSecurityManager.Models;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -14,7 +15,7 @@ namespace InfoSecurityManager.Services
                 log.Action,
                 log.Details,
                 log.UserName,
-                log.Timestamp,
+                Timestamp = log.Timestamp.ToString("yyyy-MM-ddTHH:mm:ss.fffffff", CultureInfo.InvariantCulture),
                 log.IpAddress,
                 log.PreviousHash
             };
