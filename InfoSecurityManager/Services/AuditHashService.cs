@@ -8,6 +8,19 @@ namespace InfoSecurityManager.Services
 {
     public class AuditHashService
     {
+        private readonly byte[] _key;
+
+        public AuditHashService(IConfiguration configuration)
+        {
+            var key = configuration["Audit:HmacKey"];
+
+            if (string.IsNullOrWhiteSpace(key))
+            {
+                throw new InvalidOperationException("Не налаштовано секретний ключ Audit:HmacKey.");
+            }
+
+            _key = Convert.FromBase64String(key);
+        }
         public string CalculateHash(AuditLog log)
         {
             var data = new
@@ -22,7 +35,7 @@ namespace InfoSecurityManager.Services
 
             var json = JsonSerializer.Serialize(data);
             var bytes = Encoding.UTF8.GetBytes(json);
-            var hashBytes = SHA256.HashData(bytes);
+            var hashBytes = HMACSHA256.HashData(_key, bytes);
 
             return Convert.ToHexString(hashBytes);
         }
