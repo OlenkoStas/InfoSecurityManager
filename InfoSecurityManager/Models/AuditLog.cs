@@ -25,5 +25,16 @@ namespace InfoSecurityManager.Models
 
         [StringLength(50)]
         public string? IpAddress { get; set; }
+        /// <summary>
+        /// Хеш попереднього запису в журналі аудиту.
+        /// </summary>
+        [StringLength(64)]
+        public string? PreviousHash { get; set; }
+
+        /// <summary>
+        /// Контрольний хеш поточного запису.
+        /// </summary>
+        [StringLength(64)]
+        public string? Hash { get; set; }
     }
 }
