@@ -3,9 +3,6 @@ using InfoSecurityManager.Data;
 using InfoSecurityManager.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
 
 namespace InfoSecurityManager.Services
 {
@@ -13,11 +10,13 @@ namespace InfoSecurityManager.Services
     {
         private readonly ApplicationDbContext _dbContext;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly AuditHashService _auditHashService;
 
-        public AuditService(ApplicationDbContext context, IHttpContextAccessor accessor)
+        public AuditService(ApplicationDbContext context, IHttpContextAccessor accessor, AuditHashService auditHashService)
         {
             _dbContext = context;
             _httpContextAccessor = accessor;
+            _auditHashService = auditHashService;
         }
 
         public async Task LogAsync(string action, string details, string? userName = null)
@@ -41,34 +40,13 @@ namespace InfoSecurityManager.Services
             };
 
             // Формуємо контрольний хеш
-            auditLog.Hash = CalculateHash(auditLog);
+            auditLog.Hash = _auditHashService.CalculateHash(auditLog);
 
             _dbContext.AuditLogs.Add(auditLog);
 
             await _dbContext.SaveChangesAsync();
 
             await transaction.CommitAsync();
-        }
-
-        private static string CalculateHash(AuditLog log)
-        {
-            var data = new
-            {
-                log.Action,
-                log.Details,
-                log.UserName,
-                log.Timestamp,
-                log.IpAddress,
-                log.PreviousHash
-            };
-
-            var json = JsonSerializer.Serialize(data);
-
-            var bytes = Encoding.UTF8.GetBytes(json);
-
-            var hashBytes = SHA256.HashData(bytes);
-
-            return Convert.ToHexString(hashBytes);
         }
     }
 }

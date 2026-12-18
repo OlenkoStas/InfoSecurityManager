@@ -36,8 +36,10 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<AuditHashService>();
 builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<UserService>();
+
 
 var app = builder.Build();
 
