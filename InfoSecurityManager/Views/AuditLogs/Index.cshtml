@@ -1,59 +1,85 @@
 @model IEnumerable<InfoSecurityManager.Models.AuditLog>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Журнал аудиту";
 }
 
-<h1>Index</h1>
+<div class="container-fluid mt-4">
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Action)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Details)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.UserName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Timestamp)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IpAddress)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.Action)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Details)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.UserName)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Timestamp)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IpAddress)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>
+                <i class="bi bi-journal-text"></i>
+                Журнал аудиту
+            </h2>
+            <p class="text-muted mb-0">
+                Перегляд подій та дій користувачів системи
+            </p>
+        </div>
+
+        <a asp-action="VerifyIntegrity"
+           class="btn btn-outline-primary">
+            <i class="bi bi-shield-check"></i>
+            Перевірити цілісність
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Дія</th>
+                            <th>Деталі</th>
+                            <th>Користувач</th>
+                            <th>Дата та час (UTC)</th>
+                            <th>IP-адреса</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        @item.Action
+                                    </span>
+                                </td>
+                                <td>@item.Details</td>
+                                <td>@item.UserName</td>
+                                <td>
+                                    @item.Timestamp.ToString("dd.MM.yyyy HH:mm:ss")
+                                </td>
+                                <td>@item.IpAddress</td>
+                                <td>
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-eye"></i>
+                                        Деталі
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    Записи аудиту відсутні.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,133 @@
+﻿@model InfoSecurityManager.Services.AuditIntegrityResult
+
+@{
+    ViewData["Title"] = "Перевірка цілісності журналу";
+}
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">
+        <i class="bi bi-shield-check"></i>
+        Перевірка цілісності журналу аудиту
+    </h2>
+
+    @if (Model.IsValid)
+    {
+        <div class="alert alert-success">
+            <h5>
+                <i class="bi bi-check-circle-fill"></i>
+                Порушень цілісності не виявлено
+            </h5>
+            <p class="mb-0">
+                Перевірка журналу завершилася успішно.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            <h5>
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                Виявлено порушення цілісності!
+            </h5>
+            <p class="mb-0">
+                Під час перевірки знайдено проблеми в журналі аудиту.
+            </p>
+        </div>
+    }
+    
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <i class="bi bi-shield-lock"></i>
+            Параметри захисту журналу
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="text-muted small">Алгоритм хешування</div>
+                    <strong>HMAC-SHA256</strong>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <div class="text-muted small">Довжина секретного ключа</div>
+                    <strong>256 біт</strong>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <div class="text-muted small">Механізм контролю</div>
+                    <strong>Ланцюжок хешів</strong>
+                </div>
+            </div>
+
+            <hr />
+
+            <p class="mb-0 text-muted">
+                Кожен новий запис журналу містить контрольний хеш,
+                обчислений із використанням секретного ключа.
+                Хеш попереднього запису використовується для
+                формування наступної ланки ланцюжка.
+            </p>
+        </div>
+    </div>
+
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            Результати перевірки
+        </div>
+
+        <div class="card-body">
+            <div class="row text-center">
+
+                <div class="col-md-4 mb-3">
+                    <h3>@Model.TotalRecords</h3>
+                    <span class="text-muted">
+                        Усього записів
+                    </span>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <h3>@Model.VerifiedRecords</h3>
+                    <span class="text-muted">
+                        Перевірено записів
+                    </span>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <h3 class="@(Model.Errors.Count == 0 ? "text-success" : "text-danger")">
+                        @Model.Errors.Count
+                    </h3>
+                    <span class="text-muted">
+                        Виявлено помилок
+                    </span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Errors.Any())
+    {
+        <div class="card border-danger mb-4">
+            <div class="card-header text-danger">
+                Виявлені порушення
+            </div>
+
+            <div class="card-body">
+                <ul class="mb-0">
+                    @foreach (var error in Model.Errors)
+                    {
+                        <li>@error</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+
+    <a asp-action="Index" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i>
+        Повернутися до журналу
+    </a>
+
+</div>
