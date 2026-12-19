@@ -19,8 +19,21 @@ namespace InfoSecurityManager.Services
                 throw new InvalidOperationException("Не налаштовано секретний ключ Audit:HmacKey.");
             }
 
-            _key = Convert.FromBase64String(key);
+            try
+            {
+                _key = Convert.FromBase64String(key);
+            }
+            catch (FormatException)
+            {
+                throw new InvalidOperationException("Секретний ключ HMAC має некоректний формат Base64.");
+            }
+
+            if (_key.Length != 32)
+            {
+                throw new InvalidOperationException("Ключ HMAC повинен мати довжину 256 біт (32 байти).");
+            }
         }
+
         public string CalculateHash(AuditLog log)
         {
             var data = new
