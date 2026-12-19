@@ -29,13 +29,17 @@ namespace InfoSecurityManager.Services
                 return result;
             }
 
-            // Перевіряємо лише записи, для яких сформовано хеші.
-            var hashedLogs = logs.Where(x => !string.IsNullOrWhiteSpace(x.Hash)).ToList();
-
             string? expectedPreviousHash = null;
 
-            foreach (var log in hashedLogs)
+            foreach (var log in logs)
             {
+                if (string.IsNullOrWhiteSpace(log.Hash))
+                {
+                    result.IsValid = false;
+                    result.Errors.Add($"Відсутній хеш запису ID {log.Id}.");
+                    continue;
+                }
+
                 // Перевіряємо зв'язок із попереднім записом.
                 if (!string.Equals(log.PreviousHash, expectedPreviousHash, StringComparison.Ordinal))
                 {

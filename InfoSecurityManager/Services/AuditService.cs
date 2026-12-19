@@ -2,6 +2,7 @@
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using System.Data;
 
 namespace InfoSecurityManager.Services
@@ -22,12 +23,9 @@ namespace InfoSecurityManager.Services
         public async Task LogAsync(string action, string details, string? userName = null)
         {
             // Захищаємо послідовність додавання записів
-            await using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            //await using var transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
             var httpContext = _httpContextAccessor.HttpContext;
-
-            // Отримуємо останній запис журналу
-            var lastLog = await _dbContext.AuditLogs.OrderByDescending(x => x.Id).FirstOrDefaultAsync();
 
             var auditLog = new AuditLog
             {
@@ -35,18 +33,48 @@ namespace InfoSecurityManager.Services
                 Details = details,
                 UserName = userName ?? httpContext?.User?.Identity?.Name ?? "Анонімний користувач",
                 Timestamp = DateTime.UtcNow,
-                IpAddress = httpContext?.Connection?.RemoteIpAddress?.ToString(),
-                PreviousHash = lastLog?.Hash
+                IpAddress = httpContext?.Connection?.RemoteIpAddress?.ToString()
             };
 
-            // Формуємо контрольний хеш
-            auditLog.Hash = _auditHashService.CalculateHash(auditLog);
+            IDbContextTransaction? transaction = null;
 
-            _dbContext.AuditLogs.Add(auditLog);
+            try
+            {
+                if (_dbContext.Database.CurrentTransaction == null)
+                {
+                    transaction = await _dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+                }
 
-            await _dbContext.SaveChangesAsync();
+                var lastLog = await _dbContext.AuditLogs.OrderByDescending(x => x.Id).FirstOrDefaultAsync();
+                auditLog.PreviousHash = lastLog?.Hash;
+                auditLog.Hash = _auditHashService.CalculateHash(auditLog);
 
-            await transaction.CommitAsync();
+                _dbContext.AuditLogs.Add(auditLog);
+
+                await _dbContext.SaveChangesAsync();
+
+                // Завершуємо тільки власну транзакцію.
+                if (transaction != null)
+                {
+                    await transaction.CommitAsync();
+                }
+            }
+            catch (Exception)
+            {
+                if (transaction != null)
+                {
+                    await transaction.RollbackAsync();
+                }
+
+                throw;
+            }
+            finally
+            {
+                if (transaction != null)
+                {
+                    await transaction.DisposeAsync();
+                }
+            }
         }
     }
 }
