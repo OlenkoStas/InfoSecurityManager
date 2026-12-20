@@ -1,8 +1,10 @@
+using InfoSecurityManager.Constants;
 using InfoSecurityManager.Data;
+using InfoSecurityManager.Models;
 using InfoSecurityManager.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using InfoSecurityManager.Models;
+using static Microsoft.CodeAnalysis.CSharp.SyntaxTokenParser;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,18 +46,21 @@ builder.Services.AddScoped<UserService>();
 
 var app = builder.Build();
 
-//create roles
+//create roles if not exist
 using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-    string[] roles = { "Administrator", "User" }; //TODO
-
-    foreach (var role in roles)
+    foreach (var role in Enum.GetNames(typeof(SystemRoles)))
     {
         if (!await roleManager.RoleExistsAsync(role))
         {
-            await roleManager.CreateAsync(new IdentityRole(role));
+            var result = await roleManager.CreateAsync(new IdentityRole(role));
+
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException($"Не вдалося створити системну роль {role}: " + string.Join(", ", result.Errors.Select(e => e.Description)));
+            }
         }
     }
 }

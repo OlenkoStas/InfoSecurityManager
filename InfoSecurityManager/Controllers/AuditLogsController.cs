@@ -1,11 +1,12 @@
 
+using InfoSecurityManager.Constants;
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-[Authorize(Roles = "Administrator")]
+[Authorize(Roles = nameof(SystemRoles.Administrator))]
 public class AuditLogsController : Controller
 {
     private readonly ApplicationDbContext _dbContext;

@@ -1,4 +1,5 @@
 ﻿
+using InfoSecurityManager.Constants;
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Services;
 using InfoSecurityManager.ViewModels;
@@ -9,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InfoSecurityManager.Controllers
 {
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = nameof(SystemRoles.Administrator))]
     public class UsersController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
@@ -51,7 +52,7 @@ namespace InfoSecurityManager.Controllers
                 UserId = user.Id,
                 Email = user.Email,
                 CurrentRoles = roles.ToList(),
-                SelectedRole = roles.FirstOrDefault() ?? "User"
+                SelectedRole = roles.FirstOrDefault() ?? nameof(SystemRoles.User)
             };
 
             return View(model);
@@ -96,11 +97,10 @@ namespace InfoSecurityManager.Controllers
                 return RedirectToAction(nameof(Index));
 
             // Захист від видалення останнього адміністратора
-            if (currentRoles.Contains("Administrator") &&
-                model.SelectedRole != "Administrator")
+            if (currentRoles.Contains(nameof(SystemRoles.Administrator)) &&
+                model.SelectedRole != nameof(SystemRoles.Administrator))
             {
-                var administrators =
-                    await _userManager.GetUsersInRoleAsync("Administrator");
+                var administrators = await _userManager.GetUsersInRoleAsync(nameof(SystemRoles.Administrator));
 
                 if (administrators.Count <= 1)
                 {
