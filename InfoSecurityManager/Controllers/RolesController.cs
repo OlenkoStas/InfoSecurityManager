@@ -42,6 +42,13 @@ namespace InfoSecurityManager.Controllers
             return View(model);
         }
 
+        // Створення ролі
+        [HttpGet]
+        public IActionResult Create()
+        {
+            return View(new RoleCreateViewModel());
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(RoleCreateViewModel model)
@@ -115,7 +122,7 @@ namespace InfoSecurityManager.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            if (!string.Equals(role.Name, model.Name, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(role.Name, model.Name, StringComparison.OrdinalIgnoreCase))
             {
                 ModelState.AddModelError(nameof(model.Name), "Роль із такою назвою вже існує.");
                 return View(model);

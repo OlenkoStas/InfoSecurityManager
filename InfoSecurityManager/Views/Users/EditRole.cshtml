@@ -1,4 +1,5 @@
-﻿@model InfoSecurityManager.ViewModels.EditUserRoleViewModel
+﻿@using InfoSecurityManager.Constants
+@model InfoSecurityManager.ViewModels.EditUserRoleViewModel
 
 @{
     ViewData["Title"] = "Зміна ролі користувача";
@@ -37,7 +38,7 @@
                     @foreach (var role in Model.CurrentRoles)
                     {
                         <span class="badge bg-secondary me-1">
-                            @(role == "Administrator" ? "Адміністратор" : "Користувач")
+                            @role
                         </span>
                     }
                 </div>
@@ -48,22 +49,44 @@
             <form asp-action="EditRole" method="post">
 
                 <input type="hidden" asp-for="UserId" />
+                <input type="hidden" asp-for="Email" />
 
                 <div asp-validation-summary="ModelOnly"
                      class="text-danger mb-3">
                 </div>
 
                 <div class="mb-3">
-                    <label asp-for="SelectedRole"
+                    <label asp-for="SelectedRoles"
                            class="form-label"></label>
 
-                    <select asp-for="SelectedRole"
-                            class="form-select">
-                        <option value="User">Користувач</option>
-                        <option value="Administrator">Адміністратор</option>
-                    </select>
+                    <div class="mb-3">
+                        <label class="form-label">Ролі користувача</label>
 
-                    <span asp-validation-for="SelectedRole"
+                        <div class="border rounded p-3">
+                            @foreach (var role in Model.AvailableRoles)
+                            {
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="SelectedRoles"
+                                           value="@role"
+                                           id="role_@role"
+                                           checked="@(Model.SelectedRoles.Contains(role))" />
+
+                                    <label class="form-check-label"
+                                           for="role_@role">
+                                        @role
+                                    </label>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="form-text">
+                            Можна вибрати декілька ролей одночасно.
+                        </div>
+                    </div>
+
+                    <span asp-validation-for="SelectedRoles"
                           class="text-danger">
                     </span>
                 </div>

@@ -1,5 +1,4 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace InfoSecurityManager.ViewModels
 {
@@ -11,8 +10,10 @@ namespace InfoSecurityManager.ViewModels
 
         public IList<string> CurrentRoles { get; set; } = new List<string>();
 
-        [Required(ErrorMessage = "Необхідно вибрати роль.")]
-        [Display(Name = "Нова роль")]
-        public string SelectedRole { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Оберіть роль")]
+        [MinLength(1, ErrorMessage = "Оберіть хоча б одну роль")]
+        public List<string> SelectedRoles { get; set; } = new();
+
+        public List<string> AvailableRoles { get; set; } = new();
     }
 }
