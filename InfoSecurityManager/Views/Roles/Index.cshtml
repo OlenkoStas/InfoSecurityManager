@@ -1,0 +1,120 @@
+﻿@using InfoSecurityManager.Constants
+@model IEnumerable<InfoSecurityManager.ViewModels.RoleViewModel>
+
+@{
+    ViewData["Title"] = "Керування ролями";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-shield-lock"></i>
+            Керування ролями
+        </h2>
+
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i>
+            Створити роль
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Назва ролі</th>
+                            <th class="text-center">Користувачів</th>
+                            <th class="text-end">Дії</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var role in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <i class="bi bi-shield-check me-2"></i>
+                                    <strong>@role.Name</strong>
+
+                                    @if (Enum.GetNames(typeof(SystemRoles)).Contains(role.Name, StringComparer.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge bg-secondary ms-2">
+                                            Системна
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="text-center">
+                                    <span class="badge bg-info text-dark">
+                                        @role.UsersCount
+                                    </span>
+                                </td>
+
+                                <td class="text-end">
+                                    @if (!Enum.GetNames(typeof(SystemRoles)).Contains(role.Name, StringComparer.OrdinalIgnoreCase))
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@role.Id"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Редагувати">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+
+                                        <form asp-action="Delete"
+                                              asp-route-id="@role.Id"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Видалити роль @role.Name?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    title="Видалити">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!Model.Any())
+            {
+                <div class="text-center text-muted py-4">
+                    Ролі поки що відсутні.
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-controller="Users"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            До користувачів
+        </a>
+    </div>
+</div>

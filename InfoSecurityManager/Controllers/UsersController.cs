@@ -1,4 +1,5 @@
 ﻿
+using InfoSecurityManager.Constants;
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Services;
 using InfoSecurityManager.ViewModels;
@@ -9,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InfoSecurityManager.Controllers
 {
-    [Authorize(Roles = "Administrator")]
+    [Authorize(Roles = nameof(SystemRoles.Administrator))]
     public class UsersController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
@@ -51,99 +52,105 @@ namespace InfoSecurityManager.Controllers
                 UserId = user.Id,
                 Email = user.Email,
                 CurrentRoles = roles.ToList(),
-                SelectedRole = roles.FirstOrDefault() ?? "User"
+                SelectedRoles = roles.ToList()
             };
+
+            await LoadAvailableRolesAsync(model);
 
             return View(model);
         }
 
-        // POST: Users/EditRole
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditRole(EditUserRoleViewModel model)
         {
-            if (!ModelState.IsValid)
-                return View(model);
-
             var user = await _userManager.FindByIdAsync(model.UserId);
 
             if (user == null)
+            {
                 return NotFound();
+            }
 
-            var allowedRoles = await _roleManager.Roles.ToListAsync();
+            await LoadAvailableRolesAsync(model);
 
-            if (!allowedRoles.Any(role => role.Name == model.SelectedRole))
+            model.CurrentRoles = (await _userManager.GetRolesAsync(user)).ToList();
+
+            if (!ModelState.IsValid)
             {
-                ModelState.AddModelError(
-                    nameof(model.SelectedRole),
-                    "Вибрана роль недопустима.");
-
                 return View(model);
             }
 
-            if (!await _roleManager.RoleExistsAsync(model.SelectedRole))
-            {
-                ModelState.AddModelError(
-                    nameof(model.SelectedRole),
-                    "Така роль не існує.");
+            var selectedRoles = model.SelectedRoles.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
+            // Перевірка існування всіх вибраних ролей
+            if (selectedRoles.Any(role => !model.AvailableRoles.Contains(role, StringComparer.OrdinalIgnoreCase)))
+            {
+                ModelState.AddModelError(string.Empty, "Одна або декілька вибраних ролей не існують.");
                 return View(model);
             }
 
-            var currentRoles = await _userManager.GetRolesAsync(user);
-
-            if (currentRoles.Contains(model.SelectedRole))
-                return RedirectToAction(nameof(Index));
-
-            // Захист від видалення останнього адміністратора
-            if (currentRoles.Contains("Administrator") &&
-                model.SelectedRole != "Administrator")
+            // Перевірка останнього адміністратора
+            if (model.CurrentRoles.Contains(nameof(SystemRoles.Administrator)) && !selectedRoles.Contains(nameof(SystemRoles.Administrator), StringComparer.OrdinalIgnoreCase))
             {
-                var administrators =
-                    await _userManager.GetUsersInRoleAsync("Administrator");
+                var administrators = await _userManager.GetUsersInRoleAsync(nameof(SystemRoles.Administrator));
 
                 if (administrators.Count <= 1)
                 {
-                    ModelState.AddModelError(
-                        string.Empty,
-                        "Неможливо змінити роль останнього адміністратора.");
-
-                    model.CurrentRoles = currentRoles.ToList();
+                    ModelState.AddModelError(string.Empty, "Неможливо зняти роль останнього адміністратора.");
                     return View(model);
                 }
             }
 
-            var addResult = await _userManager.AddToRoleAsync(
-                user, model.SelectedRole);
+            // Визначаємо, які ролі потрібно додати та видалити
+            var rolesToAdd = selectedRoles.Except(model.CurrentRoles, StringComparer.OrdinalIgnoreCase).ToList();
 
-            if (!addResult.Succeeded)
+            var rolesToRemove = model.CurrentRoles.Except(selectedRoles, StringComparer.OrdinalIgnoreCase).ToList();
+
+            // Додаємо нові ролі
+            if (rolesToAdd.Any())
             {
-                foreach (var error in addResult.Errors)
-                    ModelState.AddModelError(string.Empty, error.Description);
+                var addResult = await _userManager.AddToRolesAsync(user, rolesToAdd);
 
-                model.CurrentRoles = currentRoles.ToList();
-                return View(model);
+                if (!addResult.Succeeded)
+                {
+                    foreach (var error in addResult.Errors)
+                    {
+                        ModelState.AddModelError(string.Empty, error.Description);
+                    }
+                    return View(model);
+                }
             }
 
-            var removeResult = await _userManager.RemoveFromRolesAsync(
-                user, currentRoles);
-
-            if (!removeResult.Succeeded)
+            // Видаляємо ролі, які більше не вибрані
+            if (rolesToRemove.Any())
             {
-                await _userManager.RemoveFromRoleAsync(
-                    user, model.SelectedRole);
+                var removeResult = await _userManager.RemoveFromRolesAsync(user, rolesToRemove);
 
-                foreach (var error in removeResult.Errors)
-                    ModelState.AddModelError(string.Empty, error.Description);
+                if (!removeResult.Succeeded)
+                {
+                    // Скасовуємо додавання нових ролей
+                    if (rolesToAdd.Any())
+                    {
+                        await _userManager.RemoveFromRolesAsync(user, rolesToAdd);
+                    }
 
-                model.CurrentRoles = currentRoles.ToList();
-                return View(model);
+                    foreach (var error in removeResult.Errors)
+                    {
+                        ModelState.AddModelError(string.Empty, error.Description);
+                    }
+                    return View(model);
+                }
             }
 
-            await _auditService.LogAsync(
-                "Зміна ролі користувача",
-                $"Для користувача {user.Email} змінено роль: " +
-                $"{string.Join(", ", currentRoles)} → {model.SelectedRole}.");
+            // Записуємо зміну до журналу аудиту
+            if (rolesToAdd.Any() || rolesToRemove.Any())
+            {
+                await _auditService.LogAsync(
+                    "Зміна ролей користувача",
+                    $"Користувач: {user.Email}. " +
+                    $"Додано: {string.Join(", ", rolesToAdd)}. " +
+                    $"Видалено: {string.Join(", ", rolesToRemove)}.");
+            }
 
             return RedirectToAction(nameof(Index));
         }
@@ -177,7 +184,7 @@ namespace InfoSecurityManager.Controllers
 
             if (result.Succeeded)
             {
-                await _auditService.LogAsync("Блокування користувача",$"Заблоковано обліковий запис {user.Email}.");
+                await _auditService.LogAsync("Блокування користувача", $"Заблоковано обліковий запис {user.Email}.");
 
                 TempData["Success"] = $"Користувача {user.Email} заблоковано.";
             }
@@ -207,7 +214,7 @@ namespace InfoSecurityManager.Controllers
 
             if (result.Succeeded)
             {
-                await _auditService.LogAsync("Розблокування користувача",$"Розблоковано обліковий запис {user.Email}.");
+                await _auditService.LogAsync("Розблокування користувача", $"Розблоковано обліковий запис {user.Email}.");
 
                 TempData["Success"] = $"Користувача {user.Email} розблоковано.";
             }
@@ -217,6 +224,16 @@ namespace InfoSecurityManager.Controllers
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        private async Task LoadAvailableRolesAsync(EditUserRoleViewModel model)
+        {
+            model.AvailableRoles = await _roleManager.Roles
+                .AsNoTracking()
+                .Where(r => r.Name != null)
+                .Select(r => r.Name!)
+                .OrderBy(r => r)
+                .ToListAsync();
         }
 
     }

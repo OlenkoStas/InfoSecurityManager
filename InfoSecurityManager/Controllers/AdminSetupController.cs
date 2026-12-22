@@ -1,4 +1,5 @@
-﻿using InfoSecurityManager.Data;
+﻿using InfoSecurityManager.Constants;
+using InfoSecurityManager.Data;
 using InfoSecurityManager.Services;
 using InfoSecurityManager.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -76,15 +77,6 @@ namespace InfoSecurityManager.Controllers
             if (await IsAdminExist())
                 return NotFound();
 
-            if (!await _roleManager.RoleExistsAsync("Administrator"))
-            {
-                ModelState.AddModelError(
-                    string.Empty,
-                    "Роль Administrator не знайдена.");
-
-                return View(model);
-            }
-
             var user = await _userManager.FindByEmailAsync(model.Email);
 
             if (user == null)
@@ -96,7 +88,7 @@ namespace InfoSecurityManager.Controllers
                 return View(model);
             }
 
-            var result = await _userManager.AddToRoleAsync(user, "Administrator");
+            var result = await _userManager.AddToRoleAsync(user, nameof(SystemRoles.Administrator));
 
             if (!result.Succeeded)
             {
@@ -106,7 +98,7 @@ namespace InfoSecurityManager.Controllers
                 return View(model);
             }
 
-            await _auditService.LogAsync("Призначення першого адміністратора", $"Користувачу {user.Email} призначено роль Administrator.", "Початкове налаштування системи");
+            await _auditService.LogAsync("Призначення першого адміністратора", $"Користувачу {user.Email} призначено роль {nameof(SystemRoles.Administrator)}.", "Початкове налаштування системи");
 
             await transaction.CommitAsync();
 
@@ -117,7 +109,7 @@ namespace InfoSecurityManager.Controllers
 
         private async Task<bool> IsAdminExist()
         {
-            return (await _userManager.GetUsersInRoleAsync("Administrator")).Count > 0;
+            return (await _userManager.GetUsersInRoleAsync(nameof(SystemRoles.Administrator))).Count > 0;
         }
     }
 }

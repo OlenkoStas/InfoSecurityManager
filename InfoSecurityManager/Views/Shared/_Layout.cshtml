@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@using InfoSecurityManager.Constants
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -58,7 +59,7 @@
                                 Заходи безпеки
                             </a>
                         </li>
-                        @if (User.IsInRole("Administrator"))
+                        @if (User.IsInRole(nameof(SystemRoles.Administrator)))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark"

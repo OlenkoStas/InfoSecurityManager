@@ -1,4 +1,5 @@
-﻿@model IEnumerable<InfoSecurityManager.ViewModels.UserListViewModel>
+﻿@using InfoSecurityManager.Constants
+@model IEnumerable<InfoSecurityManager.ViewModels.UserListViewModel>
 
 @{
     ViewData["Title"] = "Керування користувачами";
@@ -81,13 +82,13 @@
                                 <td>
                                     @foreach (var role in user.Roles)
                                     {
-                                        if (role == "Administrator")
+                                        if (role == nameof(SystemRoles.Administrator))
                                         {
                                             <span class="badge bg-danger">
                                                 Адміністратор
                                             </span>
                                         }
-                                        else if (role == "User")
+                                        else if (role == nameof(SystemRoles.User))
                                         {
                                             <span class="badge bg-primary">
                                                 Користувач
