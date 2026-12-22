@@ -1,5 +1,6 @@
 ﻿using InfoSecurityManager.Constants;
 using InfoSecurityManager.Data;
+using InfoSecurityManager.Services;
 using InfoSecurityManager.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -13,14 +14,16 @@ namespace InfoSecurityManager.Controllers
     {
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly RolePermissionService _rolePermissionService;
 
-        public RolesController(RoleManager<IdentityRole> roleManager, UserManager<ApplicationUser> userManager)
+        public RolesController(RoleManager<IdentityRole> roleManager, UserManager<ApplicationUser> userManager, RolePermissionService rolePermissionService)
         {
             _roleManager = roleManager;
             _userManager = userManager;
+            _rolePermissionService = rolePermissionService;
         }
 
-
+        #region Role management
         public async Task<IActionResult> Index()
         {
             var roles = await _roleManager.Roles.AsNoTracking().OrderBy(r => r.Name).ToListAsync();
@@ -181,12 +184,77 @@ namespace InfoSecurityManager.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+        #endregion
+
+        #region RolePermission management
+        // Керування дозволами ролі
+        [HttpGet]
+        public async Task<IActionResult> Permissions(string roleId)
+        {
+            if (string.IsNullOrWhiteSpace(roleId))
+            {
+                return NotFound();
+            }
+
+            var model = await _rolePermissionService.GetRolePermissionsAsync(roleId);
+
+            if (model == null)
+            {
+                return NotFound();
+            }
+
+            if (IsAdmin(model.RoleName))
+            {
+                TempData["Error"] = "Для системної ролі Administrator дозволи призначаються автоматично.";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Permissions(RolePermissionsViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(model.RoleId))
+            {
+                return NotFound();
+            }
+
+            if (IsSystemRole(model.RoleName))
+            {
+                TempData["Error"] = "Неможливо змінювати дозволи системної ролі.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var result = await _rolePermissionService.UpdateRolePermissionsAsync(
+                model.RoleId,
+                model.SelectedPermissionCodes ?? new List<string>());
+
+            if (!result.Success)
+            {
+                TempData["Error"] = result.Error;
+                return RedirectToAction(nameof(Permissions), new { id = model.RoleId });
+            }
+
+            TempData["Success"] = "Дозволи ролі успішно оновлено.";
+
+            return RedirectToAction(nameof(Permissions), new { id = model.RoleId });
+        }
+        #endregion
+
 
         private bool IsSystemRole(string role)
         {
             var systemRoles = Enum.GetNames(typeof(SystemRoles));
 
             return systemRoles.Contains(role, StringComparer.OrdinalIgnoreCase);
+        }
+
+        private bool IsAdmin(string role)
+        {
+            return string.Equals(role, SystemRoles.Administrator.ToString(), StringComparison.OrdinalIgnoreCase);
         }
     }
 }
