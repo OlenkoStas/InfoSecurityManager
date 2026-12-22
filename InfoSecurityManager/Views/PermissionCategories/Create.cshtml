@@ -1,0 +1,84 @@
+﻿@model InfoSecurityManager.ViewModels.PermissionCategoryViewModel
+
+@{
+    ViewData["Title"] = "Створення категорії";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2>
+            <i class="bi bi-folder-plus me-2"></i>
+            Створення категорії дозволів
+        </h2>
+        <p class="text-muted">
+            Додайте нову категорію для групування дозволів системи.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form asp-action="Create" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Code" class="form-label"></label>
+                    <input asp-for="Code" class="form-control"
+                           placeholder="Наприклад: USERS_MANAGEMENT" />
+                    <span asp-validation-for="Code"
+                          class="text-danger"></span>
+                    <div class="form-text">
+                        Унікальний технічний код категорії.
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control"
+                           placeholder="Наприклад: Керування користувачами" />
+                    <span asp-validation-for="Name"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="3"></textarea>
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SortOrder" class="form-label"></label>
+                    <input asp-for="SortOrder" class="form-control"
+                           type="number" />
+                    <span asp-validation-for="SortOrder"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Назад
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Створити
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

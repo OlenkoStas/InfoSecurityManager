@@ -42,6 +42,9 @@ builder.Services.AddScoped<AuditIntegrityService>();
 builder.Services.AddScoped<AuditHashService>();
 builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<PermissionCategoryService>();
+builder.Services.AddScoped<PermissionService>();
+builder.Services.AddScoped<RolePermissionService>();
 
 
 var app = builder.Build();

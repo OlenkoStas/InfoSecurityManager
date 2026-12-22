@@ -1,4 +1,4 @@
-namespace InfoSecurityManager.Models
+namespace InfoSecurityManager.ViewModels
 {
     public class ErrorViewModel
     {
