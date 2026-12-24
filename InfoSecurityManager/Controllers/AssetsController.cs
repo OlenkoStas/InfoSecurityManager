@@ -24,7 +24,7 @@ public class AssetsController : Controller
     [Authorize(Policy = PermissionPolicy.Prefix + nameof(AssetPermissionCode.ASSETS_VIEW))]
     public async Task<IActionResult> Index()
     {
-        return View(await _context.Assets.ToListAsync());//confidentialityLevel column error
+        return View(await _context.Assets.ToListAsync());
     }
 
     [Authorize(Policy = PermissionPolicy.Prefix + nameof(AssetPermissionCode.ASSETS_VIEW))]
@@ -35,8 +35,7 @@ public class AssetsController : Controller
             return NotFound();
         }
 
-        var asset = await _context.Assets
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var asset = await _context.Assets.FirstOrDefaultAsync(m => m.Id == id);
         if (asset == null)
         {
             return NotFound();
@@ -131,8 +130,7 @@ public class AssetsController : Controller
             return NotFound();
         }
 
-        var asset = await _context.Assets
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var asset = await _context.Assets.FirstOrDefaultAsync(m => m.Id == id);
         if (asset == null)
         {
             return NotFound();

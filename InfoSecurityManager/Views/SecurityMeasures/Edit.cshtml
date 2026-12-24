@@ -1,64 +1,106 @@
 @model InfoSecurityManager.Models.SecurityMeasure
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Редагування заходу безпеки";
 }
 
-<h1>Edit</h1>
+<h1 class="mb-4">Редагування заходу безпеки</h1>
 
-<h4>SecurityMeasure</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-pencil-square me-2"></i>
+            Інформація про захід
+        </h5>
+    </div>
+
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3">
+            </div>
+
             <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">
+                    Назва заходу
+                </label>
                 <input asp-for="Name" class="form-control" />
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
+
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">
+                    Опис
+                </label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="4"></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="MeasureType" class="control-label"></label>
+
+            <div class="mb-3">
+                <label asp-for="MeasureType" class="form-label">
+                    Тип заходу
+                </label>
                 <input asp-for="MeasureType" class="form-control" />
                 <span asp-validation-for="MeasureType" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Status" class="control-label"></label>
+
+            <div class="mb-3">
+                <label asp-for="Status" class="form-label">
+                    Статус
+                </label>
                 <input asp-for="Status" class="form-control" />
                 <span asp-validation-for="Status" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="PlannedDate" class="control-label"></label>
-                <input asp-for="PlannedDate" class="form-control" />
+
+            <div class="mb-3">
+                <label asp-for="PlannedDate" class="form-label">
+                    Планова дата
+                </label>
+                <input asp-for="PlannedDate"
+                       type="date"
+                       class="form-control" />
                 <span asp-validation-for="PlannedDate" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="CompletedDate" class="control-label"></label>
-                <input asp-for="CompletedDate" class="form-control" />
+
+            <div class="mb-3">
+                <label asp-for="CompletedDate" class="form-label">
+                    Дата завершення
+                </label>
+                <input asp-for="CompletedDate"
+                       type="date"
+                       class="form-control" />
                 <span asp-validation-for="CompletedDate" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="ResponsiblePerson" class="control-label"></label>
+
+            <div class="mb-3">
+                <label asp-for="ResponsiblePerson" class="form-label">
+                    Відповідальна особа
+                </label>
                 <input asp-for="ResponsiblePerson" class="form-control" />
                 <span asp-validation-for="ResponsiblePerson" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i>
+                    Зберегти зміни
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Назад
+                </a>
             </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }

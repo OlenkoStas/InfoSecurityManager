@@ -1,71 +1,101 @@
 @model IEnumerable<InfoSecurityManager.Models.SecurityMeasure>
 
+@using InfoSecurityManager.Permissions.Definitions
+@using InfoSecurityManager.Permissions.Modules.SecurityMeasures
+@using Microsoft.AspNetCore.Authorization
+
+@inject IAuthorizationService AuthorizationService
+
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Заходи безпеки";
+
+    var canCreate = (await AuthorizationService.AuthorizeAsync(User, PermissionPolicy.Prefix + nameof(SecurityMeasurePermissionCode.SECURITY_MEASURES_CREATE))).Succeeded;
+
+    var canEdit = (await AuthorizationService.AuthorizeAsync(User, PermissionPolicy.Prefix + nameof(SecurityMeasurePermissionCode.SECURITY_MEASURES_EDIT))).Succeeded;
+
+    var canDelete = (await AuthorizationService.AuthorizeAsync(User, PermissionPolicy.Prefix + nameof(SecurityMeasurePermissionCode.SECURITY_MEASURES_DELETE))).Succeeded;
 }
 
-<h1>Index</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Заходи безпеки</h1>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Name)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Description)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.MeasureType)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.PlannedDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.CompletedDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ResponsiblePerson)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.Name)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Description)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.MeasureType)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Status)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.PlannedDate)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.CompletedDate)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.ResponsiblePerson)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
+    @if (canCreate)
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>
+            Додати захід
+        </a>
+    }
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Назва</th>
+                <th>Опис</th>
+                <th>Тип заходу</th>
+                <th>Статус</th>
+                <th>Планова дата</th>
+                <th>Дата завершення</th>
+                <th>Відповідальна особа</th>
+                <th class="text-end">Дії</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><strong>@item.Name</strong></td>
+                    <td>@item.Description</td>
+                    <td>@item.MeasureType</td>
+                    <td>@item.Status</td>
+                    <td>
+                        @(item.PlannedDate?.ToString("dd.MM.yyyy") ?? "—")
+                    </td>
+                    <td>
+                        @(item.CompletedDate?.ToString("dd.MM.yyyy") ?? "—")
+                    </td>
+                    <td>@item.ResponsiblePerson</td>
+
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details"
+                           asp-route-id="@item.Id"
+                           class="btn btn-sm btn-outline-info"
+                           title="Переглянути">
+                            <i class="bi bi-eye"></i>
+                        </a>
+
+                        @if (canEdit)
+                        {
+                            <a asp-action="Edit"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-outline-primary"
+                               title="Редагувати">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        }
+
+                        @if (canDelete)
+                        {
+                            <a asp-action="Delete"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-outline-danger"
+                               title="Видалити">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Заходи безпеки поки що відсутні.
+    </div>
 }
-    </tbody>
-</table>
