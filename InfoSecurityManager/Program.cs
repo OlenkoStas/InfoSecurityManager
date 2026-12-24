@@ -1,10 +1,15 @@
 using InfoSecurityManager.Constants;
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Models;
+using InfoSecurityManager.Permissions.Authorization;
+using InfoSecurityManager.Permissions.Definitions;
+using InfoSecurityManager.Permissions.Initialization;
+using InfoSecurityManager.Permissions.Modules.Incidents;
+using InfoSecurityManager.Permissions.Modules.Users;
 using InfoSecurityManager.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using static Microsoft.CodeAnalysis.CSharp.SyntaxTokenParser;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -42,14 +47,33 @@ builder.Services.AddScoped<AuditIntegrityService>();
 builder.Services.AddScoped<AuditHashService>();
 builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<PermissionCategoryService>();
+builder.Services.AddScoped<PermissionService>();
+builder.Services.AddScoped<RolePermissionService>();
+builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
+builder.Services.AddScoped<PermissionDefinitionSyncService>();
+builder.Services.AddScoped<SystemRolePermissionInitializer>();
+
+builder.Services.AddSingleton<IPermissionDefinitionProvider, UserPermissionDefinitionProvider>();
+builder.Services.AddSingleton<IPermissionDefinitionProvider, IncidentPermissionDefinitionProvider>();
+builder.Services.AddSingleton<PermissionDefinitionRegistry>();
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 
 
 var app = builder.Build();
 
-//create roles if not exist
+// Initialize database, roles and permissions
 using (var scope = app.Services.CreateScope())
 {
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    var services = scope.ServiceProvider;
+
+    var context = services.GetRequiredService<ApplicationDbContext>();
+
+    // Apply database migrations
+    await context.Database.MigrateAsync();
+
+    // Create system roles if they do not exist
+    var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
     foreach (var role in Enum.GetNames(typeof(SystemRoles)))
     {
@@ -63,6 +87,14 @@ using (var scope = app.Services.CreateScope())
             }
         }
     }
+
+    // Synchronize permission definitions
+    var permissionSyncService = services.GetRequiredService<PermissionDefinitionSyncService>();
+    await permissionSyncService.SyncAsync();
+
+    // system role permission initializer
+    var rolePermissionInitializer = services.GetRequiredService<SystemRolePermissionInitializer>();
+    await rolePermissionInitializer.InitializeAsync();
 }
 
 // Configure the HTTP request pipeline.

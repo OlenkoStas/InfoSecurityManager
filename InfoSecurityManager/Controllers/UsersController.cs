@@ -1,6 +1,8 @@
 ﻿
 using InfoSecurityManager.Constants;
 using InfoSecurityManager.Data;
+using InfoSecurityManager.Permissions.Definitions;
+using InfoSecurityManager.Permissions.Modules.Users;
 using InfoSecurityManager.Services;
 using InfoSecurityManager.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InfoSecurityManager.Controllers
 {
-    [Authorize(Roles = nameof(SystemRoles.Administrator))]
+    [Authorize]
     public class UsersController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
@@ -29,6 +31,7 @@ namespace InfoSecurityManager.Controllers
             _userService = userService;
         }
 
+        [Authorize(Policy = PermissionPolicy.Prefix + nameof(UserPermissionCode.USERS_VIEW))]
         public async Task<IActionResult> Index()
         {
             return View(await _userService.GetUsersWithRoles());

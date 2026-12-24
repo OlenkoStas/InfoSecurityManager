@@ -22,7 +22,7 @@ public class AssetsController : Controller
     // GET: ASSETS
     public async Task<IActionResult> Index()
     {
-        return View(await _context.Assets.ToListAsync());
+        return View(await _context.Assets.ToListAsync());//confidentialityLevel column error
     }
 
     // GET: ASSETS/Details/5
