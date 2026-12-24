@@ -34,7 +34,6 @@ namespace InfoSecurityManager.Controllers
         [Authorize(Policy = PermissionPolicy.Prefix + nameof(UserPermissionCode.USERS_VIEW))]
         public async Task<IActionResult> Index()
         {
-            var test = PermissionPolicy.Prefix + nameof(UserPermissionCode.USERS_VIEW);
             return View(await _userService.GetUsersWithRoles());
         }
 

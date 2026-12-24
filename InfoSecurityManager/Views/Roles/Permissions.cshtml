@@ -1,67 +1,106 @@
-﻿@model InfoSecurityManager.ViewModels.RolePermissionsViewModel
+﻿```cshtml
+@model InfoSecurityManager.ViewModels.RolePermissionsViewModel
 
 @{
     ViewData["Title"] = "Керування дозволами ролі";
 }
 
 <h1>Керування дозволами ролі</h1>
+<h4 class="text-muted mb-4">@Model.RoleName</h4>
 
-<h4>@Model.RoleName</h4>
-
-<form asp-action="Permissions" method="post">
+<form asp-controller="Roles"
+      asp-action="Permissions"
+      method="post">
 
     @Html.AntiForgeryToken()
 
     <input type="hidden" asp-for="RoleId" />
     <input type="hidden" asp-for="RoleName" />
 
-    @foreach (var category in Model.Categories)
-    {
-        <div class="card mb-3">
+    <div class="accordion mb-4" id="permissionsAccordion">
 
-            <div class="card-header">
-                <strong>@category.CategoryName</strong>
-            </div>
+        @for (int i = 0; i < Model.Categories.Count; i++)
+        {
+            var category = Model.Categories[i];
+            var headingId = $"heading{i}";
+            var collapseId = $"collapse{i}";
 
-            <div class="card-body">
+            <div class="accordion-item">
 
-                @foreach (var permission in category.Permissions)
-                {
-                    <div class="form-check mb-2">
+                <h2 class="accordion-header" id="@headingId">
 
-                        <input class="form-check-input"
-                               type="checkbox"
-                               name="SelectedPermissionCodes"
-                               value="@permission.Code"
-                               id="@permission.Code"
-                               checked="@permission.IsSelected" />
+                    <button class="accordion-button @(i == 0 ? "" : "collapsed")"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#@collapseId"
+                            aria-expanded="@(i == 0 ? "true" : "false")"
+                            aria-controls="@collapseId">
 
-                        <label class="form-check-label"
-                               for="@permission.Code">
+                        <strong>@category.CategoryName</strong>
 
-                            <strong>@permission.Name</strong>
+                        <span class="badge bg-secondary ms-3">
+                            @category.Permissions.Count(p => p.IsSelected) /
+                            @category.Permissions.Count
+                        </span>
 
-                            @if (!string.IsNullOrWhiteSpace(permission.Description))
-                            {
-                                <div class="text-muted small">
-                                    @permission.Description
-                                </div>
-                            }
+                    </button>
 
-                        </label>
+                </h2>
+
+                <div id="@collapseId"
+                     class="accordion-collapse collapse @(i == 0 ? "show" : "")"
+                     aria-labelledby="@headingId"
+                     data-bs-parent="#permissionsAccordion">
+
+                    <div class="accordion-body">
+
+                        @foreach (var permission in category.Permissions)
+                        {
+                            var checkboxId = $"permission_{i}_{permission.Code}";
+
+                            <div class="form-check mb-3">
+
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="SelectedPermissionCodes"
+                                       value="@permission.Code"
+                                       id="@checkboxId"
+                                       checked="@permission.IsSelected" />
+
+                                <label class="form-check-label"
+                                       for="@checkboxId">
+
+                                    <strong>@permission.Name</strong>
+
+                                    @if (!string.IsNullOrWhiteSpace(permission.Description))
+                                    {
+                                        <div class="text-muted small">
+                                            @permission.Description
+                                        </div>
+                                    }
+
+                                </label>
+
+                            </div>
+                        }
 
                     </div>
-                }
+
+                </div>
 
             </div>
-        </div>
-    }
+        }
+
+    </div>
 
     <button type="submit" class="btn btn-primary">
-        <i class="bi bi-save"></i> Зберегти дозволи
+        <i class="bi bi-save"></i>
+        Зберегти дозволи
     </button>
 
-    <a asp-action="Index" class="btn btn-secondary">
+    <a asp-controller="Roles"
+       asp-action="Index"
+       class="btn btn-secondary">
         Назад
     </a>
 

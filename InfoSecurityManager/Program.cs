@@ -3,6 +3,8 @@ using InfoSecurityManager.Data;
 using InfoSecurityManager.Models;
 using InfoSecurityManager.Permissions.Authorization;
 using InfoSecurityManager.Permissions.Definitions;
+using InfoSecurityManager.Permissions.Initialization;
+using InfoSecurityManager.Permissions.Modules.Incidents;
 using InfoSecurityManager.Permissions.Modules.Users;
 using InfoSecurityManager.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -50,8 +52,10 @@ builder.Services.AddScoped<PermissionService>();
 builder.Services.AddScoped<RolePermissionService>();
 builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
 builder.Services.AddScoped<PermissionDefinitionSyncService>();
+builder.Services.AddScoped<SystemRolePermissionInitializer>();
 
 builder.Services.AddSingleton<IPermissionDefinitionProvider, UserPermissionDefinitionProvider>();
+builder.Services.AddSingleton<IPermissionDefinitionProvider, IncidentPermissionDefinitionProvider>();
 builder.Services.AddSingleton<PermissionDefinitionRegistry>();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
 
@@ -79,17 +83,18 @@ using (var scope = app.Services.CreateScope())
 
             if (!result.Succeeded)
             {
-                throw new InvalidOperationException(
-                    $"Не вдалося створити системну роль {role}: " +
-                    string.Join(", ", result.Errors.Select(e => e.Description)));
+                throw new InvalidOperationException($"Не вдалося створити системну роль {role}: " + string.Join(", ", result.Errors.Select(e => e.Description)));
             }
         }
     }
 
     // Synchronize permission definitions
     var permissionSyncService = services.GetRequiredService<PermissionDefinitionSyncService>();
-
     await permissionSyncService.SyncAsync();
+
+    // system role permission initializer
+    var rolePermissionInitializer = services.GetRequiredService<SystemRolePermissionInitializer>();
+    await rolePermissionInitializer.InitializeAsync();
 }
 
 // Configure the HTTP request pipeline.

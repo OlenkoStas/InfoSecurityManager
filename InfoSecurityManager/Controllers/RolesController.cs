@@ -125,7 +125,7 @@ namespace InfoSecurityManager.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            if (string.Equals(role.Name, model.Name, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(role.Name, model.Name, StringComparison.OrdinalIgnoreCase) && await _roleManager.RoleExistsAsync(model.Name))
             {
                 ModelState.AddModelError(nameof(model.Name), "Роль із такою назвою вже існує.");
                 return View(model);
@@ -222,15 +222,20 @@ namespace InfoSecurityManager.Controllers
                 return NotFound();
             }
 
-            if (IsSystemRole(model.RoleName))
+            var role = await _roleManager.FindByIdAsync(model.RoleId);
+
+            if (role == null)
+            {
+                return NotFound();
+            }
+
+            if (IsSystemRole(role.Name!))
             {
                 TempData["Error"] = "Неможливо змінювати дозволи системної ролі.";
                 return RedirectToAction(nameof(Index));
             }
 
-            var result = await _rolePermissionService.UpdateRolePermissionsAsync(
-                model.RoleId,
-                model.SelectedPermissionCodes ?? new List<string>());
+            var result = await _rolePermissionService.UpdateRolePermissionsAsync(model.RoleId, model.SelectedPermissionCodes ?? new List<string>());
 
             if (!result.Success)
             {

@@ -48,7 +48,7 @@ namespace InfoSecurityManager.Permissions.Authorization
                 var claims = await _roleManager.GetClaimsAsync(role);
 
                 var hasPermission = claims.Any(claim =>
-                    claim.Type == PermissionPolicy.Claim &&
+                    claim.Type == ClaimConstants.Permission &&
                     claim.Value == requirement.PermissionCode);
 
                 if (hasPermission)

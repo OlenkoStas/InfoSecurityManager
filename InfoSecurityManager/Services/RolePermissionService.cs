@@ -1,6 +1,7 @@
 ﻿using InfoSecurityManager.Constants;
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Permissions.Definitions;
+using InfoSecurityManager.Permissions.Modules.Incidents;
 using InfoSecurityManager.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -39,27 +40,31 @@ namespace InfoSecurityManager.Services
             var roleClaims = await _roleManager.GetClaimsAsync(role);
 
             var selectedCodes = roleClaims
-                .Where(c => c.Type == PermissionPolicy.Claim)
+                .Where(c => c.Type == ClaimConstants.Permission)
                 .Select(c => c.Value)
                 .ToList();
 
-            var categories = permissions
-                .GroupBy(p => p.Category)
+            var categories = permissions.GroupBy(p => new
+            {
+                p.CategoryId,
+                p.Category.Name,
+                p.Category.SortOrder
+            })
+                .OrderBy(group => group.Key.SortOrder)
                 .Select(group => new PermissionCategoryGroupViewModel
                 {
-                    CategoryId = group.Key.Id,
+                    CategoryId = group.Key.CategoryId,
                     CategoryName = group.Key.Name,
 
-                    Permissions = group.Select(p =>
-                        new RolePermissionItemViewModel
-                        {
-                            Code = p.Code,
-                            Name = p.Name,
-                            Description = p.Description,
-                            IsSelected = selectedCodes.Contains(p.Code)
-                        }).ToList()
-                })
-                .ToList();
+                    Permissions = group.OrderBy(p => p.Name)
+                    .Select(p => new RolePermissionItemViewModel
+                    {
+                        Code = p.Code,
+                        Name = p.Name,
+                        Description = p.Description,
+                        IsSelected = selectedCodes.Contains(p.Code)
+                    }).ToList()
+                }).ToList();
 
             return new RolePermissionsViewModel
             {
@@ -73,6 +78,8 @@ namespace InfoSecurityManager.Services
         // Збереження дозволів ролі
         public async Task<(bool Success, string Error)> UpdateRolePermissionsAsync(string roleId, List<string> selectedPermissionCodes)
         {
+            selectedPermissionCodes ??= new List<string>();
+
             var role = await _roleManager.FindByIdAsync(roleId);
 
             if (role == null)
@@ -80,9 +87,10 @@ namespace InfoSecurityManager.Services
                 return (false, "Роль не знайдено.");
             }
 
-            if (role.Name == nameof(SystemRoles.Administrator))
+            var systemRoles = Enum.GetNames(typeof(SystemRoles));
+            if (systemRoles.Contains(role.Name, StringComparer.OrdinalIgnoreCase))
             {
-                return (false, "Адміністратору не потрібно призначати дозволи вручну.");
+                return (false, "Не можна змінювати дозволи системної ролі.");
             }
 
             var validCodes = await _context.Permissions
@@ -92,9 +100,26 @@ namespace InfoSecurityManager.Services
                 .Distinct()
                 .ToListAsync();
 
+            if (validCodes.Count != selectedPermissionCodes.Distinct().Count())
+            {
+                return (false, "Передано невідомий або недійсний код дозволу.");
+            }
+
+            if (string.Equals(role.Name, SystemRoles.User.ToString(), StringComparison.OrdinalIgnoreCase))
+            {
+                var requiredPermission = IncidentPermissionCode.INCIDENTS_VIEW.ToString();
+
+                if (!selectedPermissionCodes.Contains(requiredPermission))
+                {
+                    return (false, $"Роль {SystemRoles.User.ToString()} повинна обов'язково мати дозвіл на перегляд інцидентів.");
+                }
+            }
+
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
             var existingClaims = await _roleManager.GetClaimsAsync(role);
 
-            var permissionClaims = existingClaims.Where(c => c.Type == PermissionPolicy.Claim).ToList();
+            var permissionClaims = existingClaims.Where(c => c.Type == ClaimConstants.Permission).ToList();
 
             foreach (var claim in permissionClaims)
             {
@@ -102,19 +127,25 @@ namespace InfoSecurityManager.Services
 
                 if (!result.Succeeded)
                 {
+                    await transaction.RollbackAsync();
+
                     return (false, "Не вдалося видалити попередні дозволи ролі.");
                 }
             }
 
             foreach (var code in validCodes)
             {
-                var result = await _roleManager.AddClaimAsync(role, new Claim(PermissionPolicy.Claim, code));
+                var result = await _roleManager.AddClaimAsync(role, new Claim(ClaimConstants.Permission, code));
 
                 if (!result.Succeeded)
                 {
+                    await transaction.RollbackAsync();
+
                     return (false, "Не вдалося призначити дозвіл ролі.");
                 }
             }
+
+            await transaction.CommitAsync();
 
             return (true, string.Empty);
         }
