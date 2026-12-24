@@ -4,6 +4,7 @@ using InfoSecurityManager.Models;
 using InfoSecurityManager.Permissions.Authorization;
 using InfoSecurityManager.Permissions.Definitions;
 using InfoSecurityManager.Permissions.Initialization;
+using InfoSecurityManager.Permissions.Modules.Assets;
 using InfoSecurityManager.Permissions.Modules.Incidents;
 using InfoSecurityManager.Permissions.Modules.Users;
 using InfoSecurityManager.Services;
@@ -55,6 +56,7 @@ builder.Services.AddScoped<PermissionDefinitionSyncService>();
 builder.Services.AddScoped<SystemRolePermissionInitializer>();
 
 builder.Services.AddSingleton<IPermissionDefinitionProvider, UserPermissionDefinitionProvider>();
+builder.Services.AddSingleton<IPermissionDefinitionProvider, AssetPermissionDefinitionProvider>();
 builder.Services.AddSingleton<IPermissionDefinitionProvider, IncidentPermissionDefinitionProvider>();
 builder.Services.AddSingleton<PermissionDefinitionRegistry>();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();

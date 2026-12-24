@@ -1,6 +1,8 @@
 
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Models;
+using InfoSecurityManager.Permissions.Definitions;
+using InfoSecurityManager.Permissions.Modules.Incidents;
 using InfoSecurityManager.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,13 +20,13 @@ public class IncidentsController : Controller
         _auditService = auditService;
     }
 
-    // GET: INCIDENTS
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(IncidentPermissionCode.INCIDENTS_VIEW))]
     public async Task<IActionResult> Index()
     {
         return View(await _context.Incidents.ToListAsync());
     }
 
-    // GET: INCIDENTS/Details/5
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(IncidentPermissionCode.INCIDENTS_VIEW))]
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -41,20 +43,18 @@ public class IncidentsController : Controller
         return View(incident);
     }
 
-    // GET: INCIDENTS/Create
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(IncidentPermissionCode.INCIDENTS_CREATE))]
     public IActionResult Create()
     {
         return View();
     }
 
-    // POST: INCIDENTS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(IncidentPermissionCode.INCIDENTS_CREATE))]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Title,Description,IncidentType,Severity,Status,DetectedAt,ResolvedAt,ReportedBy,AssetId")] Incident incident)
+    public async Task<IActionResult> Create([Bind("Id,Title,Description,IncidentType,Severity,Status,DetectedAt,ResolvedAt,ReportedBy")] Incident incident)
     {
-        if (ModelState.IsValid && IncidentExists(incident.AssetId))
+        if (ModelState.IsValid && (incident.AssetId == null || await _context.Assets.AnyAsync(a => a.Id == incident.AssetId)))
         {
             _context.Add(incident);
             await _context.SaveChangesAsync();
@@ -66,7 +66,7 @@ public class IncidentsController : Controller
         return View(incident);
     }
 
-    // GET: INCIDENTS/Edit/5
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(IncidentPermissionCode.INCIDENTS_EDIT))]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -82,9 +82,7 @@ public class IncidentsController : Controller
         return View(incident);
     }
 
-    // POST: INCIDENTS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(IncidentPermissionCode.INCIDENTS_EDIT))]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int? id, [Bind("Id,Title,Description,IncidentType,Severity,Status,DetectedAt,ResolvedAt,ReportedBy,AssetId")] Incident incident)
@@ -119,7 +117,7 @@ public class IncidentsController : Controller
         return View(incident);
     }
 
-    // GET: INCIDENTS/Delete/5
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(IncidentPermissionCode.INCIDENTS_DELETE))]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -137,9 +135,9 @@ public class IncidentsController : Controller
         return View(incident);
     }
 
-    // POST: INCIDENTS/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(IncidentPermissionCode.INCIDENTS_DELETE))]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var incident = await _context.Incidents.FindAsync(id);
