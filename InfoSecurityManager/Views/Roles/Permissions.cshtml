@@ -1,0 +1,68 @@
+﻿@model InfoSecurityManager.ViewModels.RolePermissionsViewModel
+
+@{
+    ViewData["Title"] = "Керування дозволами ролі";
+}
+
+<h1>Керування дозволами ролі</h1>
+
+<h4>@Model.RoleName</h4>
+
+<form asp-action="Permissions" method="post">
+
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" asp-for="RoleId" />
+    <input type="hidden" asp-for="RoleName" />
+
+    @foreach (var category in Model.Categories)
+    {
+        <div class="card mb-3">
+
+            <div class="card-header">
+                <strong>@category.CategoryName</strong>
+            </div>
+
+            <div class="card-body">
+
+                @foreach (var permission in category.Permissions)
+                {
+                    <div class="form-check mb-2">
+
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="SelectedPermissionCodes"
+                               value="@permission.Code"
+                               id="@permission.Code"
+                               checked="@permission.IsSelected" />
+
+                        <label class="form-check-label"
+                               for="@permission.Code">
+
+                            <strong>@permission.Name</strong>
+
+                            @if (!string.IsNullOrWhiteSpace(permission.Description))
+                            {
+                                <div class="text-muted small">
+                                    @permission.Description
+                                </div>
+                            }
+
+                        </label>
+
+                    </div>
+                }
+
+            </div>
+        </div>
+    }
+
+    <button type="submit" class="btn btn-primary">
+        <i class="bi bi-save"></i> Зберегти дозволи
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Назад
+    </a>
+
+</form>

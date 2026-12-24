@@ -71,6 +71,13 @@
                                 <td class="text-end">
                                     @if (!Enum.GetNames(typeof(SystemRoles)).Contains(role.Name, StringComparer.OrdinalIgnoreCase))
                                     {
+                                        <a asp-action="Permissions"
+                                           asp-route-id="@role.Id"
+                                           class="btn btn-sm btn-outline-success"
+                                           title="Керувати дозволами">
+                                            <i class="bi bi-key"></i>
+                                        </a>
+
                                         <a asp-action="Edit"
                                            asp-route-id="@role.Id"
                                            class="btn btn-sm btn-outline-primary"

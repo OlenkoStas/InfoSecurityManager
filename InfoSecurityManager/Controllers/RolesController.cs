@@ -189,14 +189,14 @@ namespace InfoSecurityManager.Controllers
         #region RolePermission management
         // Керування дозволами ролі
         [HttpGet]
-        public async Task<IActionResult> Permissions(string roleId)
+        public async Task<IActionResult> Permissions(string Id)
         {
-            if (string.IsNullOrWhiteSpace(roleId))
+            if (string.IsNullOrWhiteSpace(Id))
             {
                 return NotFound();
             }
 
-            var model = await _rolePermissionService.GetRolePermissionsAsync(roleId);
+            var model = await _rolePermissionService.GetRolePermissionsAsync(Id);
 
             if (model == null)
             {

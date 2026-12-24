@@ -1,9 +1,10 @@
-﻿using System.Security.Claims;
-using InfoSecurityManager.Constants;
+﻿using InfoSecurityManager.Constants;
 using InfoSecurityManager.Data;
+using InfoSecurityManager.Permissions.Definitions;
 using InfoSecurityManager.ViewModels;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace InfoSecurityManager.Services
 {
@@ -38,7 +39,7 @@ namespace InfoSecurityManager.Services
             var roleClaims = await _roleManager.GetClaimsAsync(role);
 
             var selectedCodes = roleClaims
-                .Where(c => c.Type == ClaimConstants.Permission)
+                .Where(c => c.Type == PermissionPolicy.Claim)
                 .Select(c => c.Value)
                 .ToList();
 
@@ -93,7 +94,7 @@ namespace InfoSecurityManager.Services
 
             var existingClaims = await _roleManager.GetClaimsAsync(role);
 
-            var permissionClaims = existingClaims.Where(c => c.Type == ClaimConstants.Permission).ToList();
+            var permissionClaims = existingClaims.Where(c => c.Type == PermissionPolicy.Claim).ToList();
 
             foreach (var claim in permissionClaims)
             {
@@ -107,7 +108,7 @@ namespace InfoSecurityManager.Services
 
             foreach (var code in validCodes)
             {
-                var result = await _roleManager.AddClaimAsync(role, new Claim(ClaimConstants.Permission, code));
+                var result = await _roleManager.AddClaimAsync(role, new Claim(PermissionPolicy.Claim, code));
 
                 if (!result.Succeeded)
                 {
