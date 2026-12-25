@@ -38,12 +38,16 @@ namespace InfoSecurityManager.Services
         {
             var definitions = _registry.GetCategories();
 
-            var existingCategories = await _context.PermissionCategories.ToDictionaryAsync(category => category.Code);
+            var existingCategories = await _context.PermissionCategories.ToDictionaryAsync(category => category.Code, StringComparer.OrdinalIgnoreCase);
 
             foreach (var definition in definitions)
             {
-                if (existingCategories.ContainsKey(definition.Code))
+                if (existingCategories.TryGetValue(definition.Code, out var existingCategory))
                 {
+                    existingCategory.Name = definition.Name;
+                    existingCategory.Description = definition.Description;
+                    existingCategory.SortOrder = definition.SortOrder;
+
                     continue;
                 }
 
@@ -67,20 +71,24 @@ namespace InfoSecurityManager.Services
         {
             var definitions = _registry.GetPermissions();
 
-            var existingPermissions = await _context.Permissions.ToDictionaryAsync(permission => permission.Code);
+            var existingPermissions = await _context.Permissions.ToDictionaryAsync(permission => permission.Code, StringComparer.OrdinalIgnoreCase);
 
-            var existingCategories = await _context.PermissionCategories.ToDictionaryAsync(category => category.Code);
+            var existingCategories = await _context.PermissionCategories.ToDictionaryAsync(category => category.Code, StringComparer.OrdinalIgnoreCase);
 
             foreach (var definition in definitions)
             {
-                if (existingPermissions.ContainsKey(definition.Code))
-                {
-                    continue;
-                }
-
                 if (!existingCategories.TryGetValue(definition.CategoryCode, out var category))
                 {
                     throw new InvalidOperationException($"Категорію дозволу '{definition.CategoryCode}' не знайдено.");
+                }
+
+                if (existingPermissions.TryGetValue(definition.Code, out var existingPermission))
+                {
+                    existingPermission.Name = definition.Name;
+                    existingPermission.Description = definition.Description;
+                    existingPermission.CategoryId = category.Id;
+
+                    continue;
                 }
 
                 var permission = new Permission

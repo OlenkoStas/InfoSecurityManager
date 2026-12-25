@@ -1,6 +1,5 @@
 ﻿using InfoSecurityManager.Constants;
 using InfoSecurityManager.Data;
-using InfoSecurityManager.Permissions.Definitions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 

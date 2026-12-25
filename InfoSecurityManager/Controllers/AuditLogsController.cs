@@ -1,12 +1,12 @@
-
-using InfoSecurityManager.Constants;
 using InfoSecurityManager.Data;
+using InfoSecurityManager.Permissions.Definitions;
+using InfoSecurityManager.Permissions.Modules.AuditLogs;
 using InfoSecurityManager.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-[Authorize(Roles = nameof(SystemRoles.Administrator))]
+[Authorize]
 public class AuditLogsController : Controller
 {
     private readonly ApplicationDbContext _dbContext;
@@ -18,13 +18,13 @@ public class AuditLogsController : Controller
         _integrityService = integrityService;
     }
 
-    // GET: AUDITLOGS
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(AuditLogPermissionCode.AUDIT_LOGS_VIEW))]
     public async Task<IActionResult> Index()
     {
         return View(await _dbContext.AuditLogs.AsNoTracking().OrderDescending().ToListAsync());
     }
 
-    // GET: AUDITLOGS/Details/5
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(AuditLogPermissionCode.AUDIT_LOGS_VIEW))]
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -40,7 +40,8 @@ public class AuditLogsController : Controller
 
         return View(auditlog);
     }
-    // GET: AuditLogs/VerifyIntegrity
+
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(AuditLogPermissionCode.AUDIT_LOGS_VERIFY_INTEGRITY))]
     public async Task<IActionResult> VerifyIntegrity()
     {
         return View(await _integrityService.VerifyAsync());

@@ -1,55 +1,85 @@
 @model InfoSecurityManager.Models.AuditLog
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Деталі запису аудиту";
 }
 
-<h1>Details</h1>
+<h1 class="mb-4">Деталі запису аудиту</h1>
 
-<div>
-    <h4>AuditLog</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Action)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Action)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Details)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Details)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.UserName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.UserName)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Timestamp)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Timestamp)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IpAddress)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IpAddress)
-        </dd>
-    </dl>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-muted mb-0">
+        Інформація про подію в журналі аудиту
+    </p>
+
+    <span class="badge bg-secondary">
+        ID: @Model.Id
+    </span>
 </div>
-<div>
-    <a asp-action="Index">Back to List</a>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-journal-text me-2"></i>
+            Основна інформація
+        </h5>
+    </div>
+
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Дія</dt>
+            <dd class="col-sm-9">
+                <span class="badge bg-secondary">@Model.Action</span>
+            </dd>
+
+            <dt class="col-sm-3">Деталі</dt>
+            <dd class="col-sm-9">@Model.Details</dd>
+
+            <dt class="col-sm-3">Користувач</dt>
+            <dd class="col-sm-9">@Model.UserName</dd>
+
+            <dt class="col-sm-3">Дата та час (UTC)</dt>
+            <dd class="col-sm-9">
+                @Model.Timestamp.ToString("dd.MM.yyyy HH:mm:ss")
+            </dd>
+
+            <dt class="col-sm-3">IP-адреса</dt>
+            <dd class="col-sm-9">@Model.IpAddress</dd>
+        </dl>
+    </div>
 </div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-shield-lock me-2"></i>
+            Криптографічна цілісність
+        </h5>
+    </div>
+
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Попередній хеш (PreviousHash)</dt>
+            <dd class="col-sm-9">
+                <code class="text-break">
+                    @(string.IsNullOrEmpty(Model.PreviousHash)
+                        ? "Відсутній"
+                        : Model.PreviousHash)
+                </code>
+            </dd>
+
+            <dt class="col-sm-3">Хеш запису (Hash)</dt>
+            <dd class="col-sm-9">
+                <code class="text-break">
+                    @(string.IsNullOrEmpty(Model.Hash)
+                        ? "Відсутній"
+                        : Model.Hash)
+                </code>
+            </dd>
+        </dl>
+    </div>
+</div>
+
+<a asp-action="Index" class="btn btn-secondary">
+    <i class="bi bi-arrow-left me-1"></i>
+    До журналу аудиту
+</a>

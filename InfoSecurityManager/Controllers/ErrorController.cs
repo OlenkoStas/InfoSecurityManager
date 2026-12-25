@@ -12,7 +12,9 @@ namespace InfoSecurityManager.Controllers
             Response.StatusCode = code;
 
             if (code == 404)
+            {
                 return View("~/Views/Shared/Error404.cshtml");
+            }
 
             return Content($"Помилка HTTP {code}");
         }

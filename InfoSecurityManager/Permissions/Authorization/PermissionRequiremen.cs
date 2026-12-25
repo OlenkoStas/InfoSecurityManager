@@ -8,7 +8,12 @@ namespace InfoSecurityManager.Permissions.Authorization
 
         public PermissionRequirement(string permissionCode)
         {
-            PermissionCode = permissionCode;
+            if (string.IsNullOrWhiteSpace(permissionCode))
+            {
+                throw new ArgumentException("Код дозволу не може бути порожнім.", nameof(permissionCode));
+            }
+
+            PermissionCode = permissionCode.Trim();
         }
     }
 }

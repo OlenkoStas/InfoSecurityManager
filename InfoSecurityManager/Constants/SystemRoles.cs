@@ -5,4 +5,9 @@
         Administrator,
         User
     }
+    public enum DefaultRoles
+    {
+        Auditor,
+        SecurityOfficer
+    }
 }
