@@ -32,16 +32,12 @@ namespace InfoSecurityManager.Models
         /// <summary>
         /// Тип інциденту
         /// </summary>
-        [Required]
-        [StringLength(50)]
-        public string IncidentType { get; set; } = string.Empty;
+        public IncidentType IncidentType { get; set; } = IncidentType.Other;
 
         /// <summary>
-        /// Рівень критичності
+        /// Рівень критичності інциденту
         /// </summary>
-        [Required]
-        [StringLength(30)]
-        public string Severity { get; set; } = "Низький";
+        public IncidentSeverity Severity { get; set; } = IncidentSeverity.Medium;
 
         /// <summary>
         /// Стан опрацювання

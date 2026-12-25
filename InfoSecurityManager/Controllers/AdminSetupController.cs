@@ -1,4 +1,4 @@
-﻿using InfoSecurityManager.Constants;
+﻿using InfoSecurityManager.Constants.Enums;
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Services;
 using InfoSecurityManager.ViewModels;

@@ -31,10 +31,10 @@
             <dd class="col-sm-9">@(Model.Description ?? "—")</dd>
 
             <dt class="col-sm-3">Тип інциденту</dt>
-            <dd class="col-sm-9">@Model.IncidentType</dd>
+            <dd class="col-sm-9">@Model.IncidentType.GetDisplayName()</dd>
 
             <dt class="col-sm-3">Рівень критичності</dt>
-            <dd class="col-sm-9">@Model.Severity</dd>
+            <dd class="col-sm-9">@Model.Severity.GetDisplayName()</dd>
 
             <dt class="col-sm-3">Статус</dt>
             <dd class="col-sm-9">@Model.Status.GetDisplayName()</dd>

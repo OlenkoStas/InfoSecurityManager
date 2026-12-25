@@ -2,7 +2,6 @@
 @model IEnumerable<InfoSecurityManager.Models.Incident>
 
 @using InfoSecurityManager.Extensions
-@using InfoSecurityManager.Permissions.Authorization
 @using InfoSecurityManager.Permissions.Definitions
 @using InfoSecurityManager.Permissions.Modules.Incidents
 @using Microsoft.AspNetCore.Authorization
@@ -83,11 +82,11 @@
                                     </td>
 
                                     <td>
-                                        @item.IncidentType
+                                        @item.IncidentType.GetDisplayName()
                                     </td>
 
                                     <td>
-                                        @item.Severity
+                                        @item.Severity.GetDisplayName()
                                     </td>
 
                                     <td>

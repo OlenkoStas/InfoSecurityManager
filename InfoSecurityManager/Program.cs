@@ -1,4 +1,4 @@
-using InfoSecurityManager.Constants;
+using InfoSecurityManager.Constants.Enums;
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Models;
 using InfoSecurityManager.Permissions.Authorization;
@@ -76,8 +76,8 @@ using (var scope = app.Services.CreateScope())
 
     var context = services.GetRequiredService<ApplicationDbContext>();
 
-    // Apply database migrations
-    await context.Database.MigrateAsync();
+    // Create database if it does not exist
+    await context.Database.EnsureCreatedAsync();
 
 
     // Create system and default roles if they do not exist

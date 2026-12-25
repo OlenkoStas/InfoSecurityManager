@@ -34,6 +34,18 @@ namespace InfoSecurityManager.Data
                 .HasMaxLength(30)
                 .IsRequired();
 
+            modelBuilder.Entity<Incident>()
+                .Property(i => i.IncidentType)
+                .HasConversion<string>()
+                .HasMaxLength(50)
+                .IsRequired();
+
+            modelBuilder.Entity<Incident>()
+                .Property(i => i.Severity)
+                .HasConversion<string>()
+                .HasMaxLength(30)
+                .IsRequired();
+
             modelBuilder.Entity<Asset>()
                 .Property(i => i.Status)
                 .HasConversion<string>()

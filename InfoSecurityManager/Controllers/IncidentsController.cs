@@ -1,4 +1,3 @@
-
 using InfoSecurityManager.Constants.Enums;
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Models;
@@ -206,6 +205,16 @@ public class IncidentsController : Controller
 
     private void ValidateIncident(Incident incident)
     {
+        if (!Enum.IsDefined(typeof(IncidentType), incident.IncidentType))
+        {
+            ModelState.AddModelError(nameof(incident.IncidentType), "Вибрано некоректний тип інциденту.");
+        }
+
+        if (!Enum.IsDefined(typeof(IncidentSeverity), incident.Severity))
+        {
+            ModelState.AddModelError(nameof(incident.Severity), "Вибрано некоректний рівень критичності.");
+        }
+
         if (!Enum.IsDefined(typeof(IncidentStatus), incident.Status))
         {
             ModelState.AddModelError(nameof(incident.Status), "Вибрано некоректний статус інциденту.");
