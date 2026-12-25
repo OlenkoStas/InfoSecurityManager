@@ -25,7 +25,7 @@ public class AssetsController : Controller
     [Authorize(Policy = PermissionPolicy.Prefix + nameof(AssetPermissionCode.ASSETS_VIEW))]
     public async Task<IActionResult> Index()
     {
-        return View(await _context.Assets.ToListAsync());
+        return View(await _context.Assets.AsNoTracking().ToListAsync());
     }
 
     [Authorize(Policy = PermissionPolicy.Prefix + nameof(AssetPermissionCode.ASSETS_VIEW))]

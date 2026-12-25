@@ -64,7 +64,7 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="ConfidentialityLevel" class="form-label"></label>
+                <label asp-for="ConfidentialityLevel" class="form-label">Рівень конфіденційності</label>
                 <select asp-for="ConfidentialityLevel"
                         asp-items="Html.GetEnumSelectList<ConfidentialityLevel>()"
                         class="form-select">
@@ -73,7 +73,7 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="Status" class="form-label"></label>
+                <label asp-for="Status" class="form-label">Статус</label>
                 <select asp-for="Status"
                         asp-items="Html.GetEnumSelectList<AssetStatus>()"
                         class="form-select">

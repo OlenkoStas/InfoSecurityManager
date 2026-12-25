@@ -79,10 +79,13 @@ using (var scope = app.Services.CreateScope())
     // Apply database migrations
     await context.Database.MigrateAsync();
 
-    // Create system roles if they do not exist
+
+    // Create system and default roles if they do not exist
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
-    foreach (var role in Enum.GetNames(typeof(SystemRoles)))
+    var rolesToCreate = Enum.GetNames<SystemRoles>().Concat(Enum.GetNames<DefaultRoles>());
+
+    foreach (var role in rolesToCreate)
     {
         if (!await roleManager.RoleExistsAsync(role))
         {
@@ -90,7 +93,7 @@ using (var scope = app.Services.CreateScope())
 
             if (!result.Succeeded)
             {
-                throw new InvalidOperationException($"Не вдалося створити системну роль {role}: " + string.Join(", ", result.Errors.Select(e => e.Description)));
+                throw new InvalidOperationException($"Не вдалося створити роль {role}: " + string.Join(", ", result.Errors.Select(e => e.Description)));
             }
         }
     }

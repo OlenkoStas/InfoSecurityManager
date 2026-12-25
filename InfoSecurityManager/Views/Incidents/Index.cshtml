@@ -1,90 +1,169 @@
-@using InfoSecurityManager.Extensions
+
 @model IEnumerable<InfoSecurityManager.Models.Incident>
 
+@using InfoSecurityManager.Extensions
+@using InfoSecurityManager.Permissions.Authorization
+@using InfoSecurityManager.Permissions.Definitions
+@using InfoSecurityManager.Permissions.Modules.Incidents
+@using Microsoft.AspNetCore.Authorization
+
+@inject IAuthorizationService AuthorizationService
+
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Журнал інцидентів";
+
+    var canCreate = (await AuthorizationService.AuthorizeAsync(User, PermissionPolicy.Prefix + nameof(IncidentPermissionCode.INCIDENTS_CREATE))).Succeeded;
+
+    var canEdit = (await AuthorizationService.AuthorizeAsync(User, PermissionPolicy.Prefix + nameof(IncidentPermissionCode.INCIDENTS_EDIT))).Succeeded;
+
+    var canDelete = (await AuthorizationService.AuthorizeAsync(User, PermissionPolicy.Prefix + nameof(IncidentPermissionCode.INCIDENTS_DELETE))).Succeeded;
 }
 
-<h1>Index</h1>
+<div class="container-fluid py-3">
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Title)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Description)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.IncidentType)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Severity)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.DetectedAt)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ResolvedAt)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ReportedBy)
-            </th>
-            @* <th>
-                @Html.DisplayNameFor(model => model.AssetId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Asset)
-            </th> *@
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.Title)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Description)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.IncidentType)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Severity)
-            </td>
-            <td>
-                @item.Status.GetDisplayName()
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.DetectedAt)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.ResolvedAt)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.ReportedBy)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.AssetId)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Asset)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                Журнал інцидентів
+            </h2>
+            <p class="text-muted mb-0">
+                Облік та контроль інцидентів інформаційної безпеки
+            </p>
+        </div>
+
+        @if (canCreate)
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>
+                Створити інцидент
+            </a>
+        }
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-body">
+            <h5 class="mb-0">
+                <i class="bi bi-list-ul me-2"></i>
+                Перелік інцидентів
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Назва</th>
+                            <th>Опис</th>
+                            <th>Тип</th>
+                            <th>Критичність</th>
+                            <th>Статус</th>
+                            <th>Дата виявлення</th>
+                            <th>Дата вирішення</th>
+                            <th>Заявник</th>
+                            <th>Актив</th>
+                            <th class="text-center">Дії</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model.Any())
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @item.Title
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(item.Description) ? "—" : item.Description)
+                                    </td>
+
+                                    <td>
+                                        @item.IncidentType
+                                    </td>
+
+                                    <td>
+                                        @item.Severity
+                                    </td>
+
+                                    <td>
+                                        @item.Status.GetDisplayName()
+                                    </td>
+
+                                    <td>
+                                        @item.DetectedAt.ToString("dd.MM.yyyy HH:mm")
+                                    </td>
+
+                                    <td>
+                                        @(item.ResolvedAt.HasValue ? item.ResolvedAt.Value.ToString("dd.MM.yyyy HH:mm") : "—")
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(item.ReportedBy) ? "—" : item.ReportedBy)
+                                    </td>
+
+                                    <td>
+                                        @(item.Asset?.Name ?? "—")
+                                    </td>
+
+                                    <td class="text-center text-nowrap">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-sm btn-outline-info"
+                                           title="Переглянути">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+
+                                        @if (canEdit)
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Редагувати">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        }
+
+                                        @if (canDelete)
+                                        {
+                                            <a asp-action="Delete"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-danger"
+                                               title="Видалити">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        }
+
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="10" class="text-center py-5">
+                                    <i class="bi bi-inbox fs-1 text-muted"></i>
+                                    <p class="text-muted mt-2 mb-0">
+                                        Інцидентів поки немає.
+                                    </p>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer bg-body text-muted">
+            Загальна кількість інцидентів:
+            <strong>@Model.Count()</strong>
+        </div>
+    </div>
+
+</div>

@@ -1,98 +1,75 @@
+
 @model InfoSecurityManager.Models.Incident
+@using InfoSecurityManager.Extensions
 
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Видалення інциденту";
 }
 
-<h1>Delete</h1>
+<h1 class="mb-4">Видалення інциденту</h1>
 
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>InfoSecurityManager.Models.Incident</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Title)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Title)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Description)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Description)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IncidentType)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IncidentType)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Severity)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Severity)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Status)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Status)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DetectedAt)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DetectedAt)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ResolvedAt)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ResolvedAt)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ReportedBy)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ReportedBy)
-        </dd>
-    </dl>
-    @* <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.AssetId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.AssetId)
-        </dd>
-    </dl>
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Asset)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Asset)
-        </dd>
-    </dl> *@
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="Id" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
-    </form>
+<div class="alert alert-warning" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    Ви впевнені, що хочете видалити цей інцидент?
+    Цю дію неможливо буде скасувати.
 </div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-trash me-2"></i>
+            Інформація про інцидент
+        </h5>
+    </div>
+
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Назва</dt>
+            <dd class="col-sm-9">@Model.Title</dd>
+
+            <dt class="col-sm-3">Опис</dt>
+            <dd class="col-sm-9">@(Model.Description ?? "—")</dd>
+
+            <dt class="col-sm-3">Тип інциденту</dt>
+            <dd class="col-sm-9">@Model.IncidentType</dd>
+
+            <dt class="col-sm-3">Рівень критичності</dt>
+            <dd class="col-sm-9">@Model.Severity</dd>
+
+            <dt class="col-sm-3">Статус</dt>
+            <dd class="col-sm-9">@Model.Status.GetDisplayName()</dd>
+
+            <dt class="col-sm-3">Дата виявлення</dt>
+            <dd class="col-sm-9">
+                @Model.DetectedAt.ToString("dd.MM.yyyy HH:mm")
+            </dd>
+
+            <dt class="col-sm-3">Дата усунення</dt>
+            <dd class="col-sm-9">
+                @(Model.ResolvedAt?.ToString("dd.MM.yyyy HH:mm") ?? "—")
+            </dd>
+
+            <dt class="col-sm-3">Хто повідомив</dt>
+            <dd class="col-sm-9">@(Model.ReportedBy ?? "—")</dd>
+
+            <dt class="col-sm-3">Пов'язаний актив</dt>
+            <dd class="col-sm-9">@(Model.Asset?.Name ?? "—")</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash me-1"></i>
+            Видалити інцидент
+        </button>
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Скасувати
+        </a>
+    </div>
+</form>

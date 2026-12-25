@@ -1,39 +1,45 @@
+
 @using InfoSecurityManager.Constants.Enums
 @model InfoSecurityManager.Models.Incident
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Створення інциденту";
 }
 
-<h1>Create</h1>
+<h1 class="mb-4">Створення інциденту</h1>
 
-<h4>Incident</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            Інформація про інцидент
+        </h5>
+    </div>
 
-            <div class="form-group">
-                <label asp-for="Title" class="control-label"></label>
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label">Назва інциденту</label>
                 <input asp-for="Title" class="form-control" />
                 <span asp-validation-for="Title" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">Опис інциденту</label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="IncidentType" class="control-label"></label>
+            <div class="mb-3">
+                <label asp-for="IncidentType" class="form-label">Тип інциденту</label>
                 <input asp-for="IncidentType" class="form-control" />
                 <span asp-validation-for="IncidentType" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Severity" class="control-label"></label>
+            <div class="mb-3">
+                <label asp-for="Severity" class="form-label">Рівень критичності</label>
                 <input asp-for="Severity" class="form-control" />
                 <span asp-validation-for="Severity" class="text-danger"></span>
             </div>
@@ -47,42 +53,51 @@
                 <span asp-validation-for="Status" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="DetectedAt" class="control-label"></label>
-                <input asp-for="DetectedAt" class="form-control" />
+            <div class="mb-3">
+                <label asp-for="DetectedAt" class="form-label">Дата виявлення</label>
+                <input asp-for="DetectedAt" type="datetime-local" class="form-control" />
                 <span asp-validation-for="DetectedAt" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="ResolvedAt" class="control-label"></label>
-                <input asp-for="ResolvedAt" class="form-control" />
+            <div class="mb-3">
+                <label asp-for="ResolvedAt" class="form-label">Дата усунення</label>
+                <input asp-for="ResolvedAt" type="datetime-local" class="form-control" />
                 <span asp-validation-for="ResolvedAt" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="ReportedBy" class="control-label"></label>
+            <div class="mb-3">
+                <label asp-for="ReportedBy" class="form-label">Хто повідомив</label>
                 <input asp-for="ReportedBy" class="form-control" />
                 <span asp-validation-for="ReportedBy" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="AssetId" class="control-label"></label>
-                <input asp-for="AssetId" class="form-control" />
+            <div class="mb-3">
+                <label asp-for="AssetId" class="form-label">Пов'язаний актив</label>
+                <select asp-for="AssetId"
+                        asp-items="ViewBag.AssetId"
+                        class="form-select">
+                    <option value="">-- Не вибрано --</option>
+                </select>
                 <span asp-validation-for="AssetId" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Asset" class="control-label"></label>
-                <input asp-for="Asset" class="form-control" />
-                <span asp-validation-for="Asset" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Створити
+                </button>
+
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Повернутися до списку
+                </a>
             </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
