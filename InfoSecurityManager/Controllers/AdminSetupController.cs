@@ -16,19 +16,16 @@ namespace InfoSecurityManager.Controllers
     public class AdminSetupController : Controller
     {
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ApplicationDbContext _context;
         private readonly IConfiguration _configuration;
         private readonly AuditService _auditService;
 
         public AdminSetupController(UserManager<ApplicationUser> userManager,
-            RoleManager<IdentityRole> roleManager,
             ApplicationDbContext dbContext,
             IConfiguration configuration,
             AuditService auditService)
         {
             _userManager = userManager;
-            _roleManager = roleManager;
             _context = dbContext;
             _configuration = configuration;
             _auditService = auditService;
@@ -39,7 +36,9 @@ namespace InfoSecurityManager.Controllers
         public async Task<IActionResult> Index()
         {
             if (await IsAdminExist())
+            {
                 return NotFound();
+            }
 
             return View();
         }
@@ -49,15 +48,15 @@ namespace InfoSecurityManager.Controllers
         public async Task<IActionResult> Index(AdminSetupViewModel model)
         {
             if (!ModelState.IsValid)
+            {
                 return View(model);
+            }
 
             var configuredSecret = _configuration["AdminSetup:SecretKey"];
 
             if (string.IsNullOrWhiteSpace(configuredSecret))
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    "Секретний ключ не налаштований.");
+                ModelState.AddModelError(string.Empty, "Секретний ключ не налаштований.");
 
                 return View(model);
             }
@@ -75,15 +74,15 @@ namespace InfoSecurityManager.Controllers
             await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
 
             if (await IsAdminExist())
+            {
                 return NotFound();
+            }
 
             var user = await _userManager.FindByEmailAsync(model.Email);
 
             if (user == null)
             {
-                ModelState.AddModelError(
-                    nameof(model.Email),
-                    "Користувача з такою електронною адресою не знайдено.");
+                ModelState.AddModelError(nameof(model.Email), "Користувача з такою електронною адресою не знайдено.");
 
                 return View(model);
             }
@@ -93,7 +92,9 @@ namespace InfoSecurityManager.Controllers
             if (!result.Succeeded)
             {
                 foreach (var error in result.Errors)
+                {
                     ModelState.AddModelError(string.Empty, error.Description);
+                }
 
                 return View(model);
             }

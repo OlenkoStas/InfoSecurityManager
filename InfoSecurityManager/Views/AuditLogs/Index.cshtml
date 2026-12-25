@@ -1,7 +1,15 @@
 @model IEnumerable<InfoSecurityManager.Models.AuditLog>
 
+@using InfoSecurityManager.Permissions.Definitions
+@using InfoSecurityManager.Permissions.Modules.AuditLogs
+@using Microsoft.AspNetCore.Authorization
+
+@inject IAuthorizationService AuthorizationService
+
 @{
     ViewData["Title"] = "Журнал аудиту";
+
+    var canVerifyIntegrity = (await AuthorizationService.AuthorizeAsync(User, PermissionPolicy.Prefix + nameof(AuditLogPermissionCode.AUDIT_LOGS_VERIFY_INTEGRITY))).Succeeded;
 }
 
 <div class="container-fluid mt-4">
@@ -12,16 +20,20 @@
                 <i class="bi bi-journal-text"></i>
                 Журнал аудиту
             </h2>
+
             <p class="text-muted mb-0">
                 Перегляд подій та дій користувачів системи
             </p>
         </div>
 
-        <a asp-action="VerifyIntegrity"
-           class="btn btn-outline-primary">
-            <i class="bi bi-shield-check"></i>
-            Перевірити цілісність
-        </a>
+        @if (canVerifyIntegrity)
+        {
+            <a asp-action="VerifyIntegrity"
+               class="btn btn-outline-primary">
+                <i class="bi bi-shield-check me-1"></i>
+                Перевірити цілісність
+            </a>
+        }
     </div>
 
     <div class="card shadow-sm">
@@ -46,22 +58,27 @@
                         {
                             <tr>
                                 <td>@item.Id</td>
+
                                 <td>
                                     <span class="badge bg-secondary">
                                         @item.Action
                                     </span>
                                 </td>
+
                                 <td>@item.Details</td>
                                 <td>@item.UserName</td>
+
                                 <td>
                                     @item.Timestamp.ToString("dd.MM.yyyy HH:mm:ss")
                                 </td>
+
                                 <td>@item.IpAddress</td>
+
                                 <td>
                                     <a asp-action="Details"
                                        asp-route-id="@item.Id"
                                        class="btn btn-sm btn-outline-secondary">
-                                        <i class="bi bi-eye"></i>
+                                        <i class="bi bi-eye me-1"></i>
                                         Деталі
                                     </a>
                                 </td>
@@ -71,7 +88,8 @@
                         @if (!Model.Any())
                         {
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-4">
+                                <td colspan="7"
+                                    class="text-center text-muted py-4">
                                     Записи аудиту відсутні.
                                 </td>
                             </tr>

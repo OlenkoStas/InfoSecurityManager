@@ -1,6 +1,8 @@
 
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Models;
+using InfoSecurityManager.Permissions.Definitions;
+using InfoSecurityManager.Permissions.Modules.Assets;
 using InfoSecurityManager.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,13 +21,13 @@ public class AssetsController : Controller
         _auditService = auditService;
     }
 
-    // GET: ASSETS
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(AssetPermissionCode.ASSETS_VIEW))]
     public async Task<IActionResult> Index()
     {
-        return View(await _context.Assets.ToListAsync());//confidentialityLevel column error
+        return View(await _context.Assets.ToListAsync());
     }
 
-    // GET: ASSETS/Details/5
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(AssetPermissionCode.ASSETS_VIEW))]
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -33,8 +35,7 @@ public class AssetsController : Controller
             return NotFound();
         }
 
-        var asset = await _context.Assets
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var asset = await _context.Assets.FirstOrDefaultAsync(m => m.Id == id);
         if (asset == null)
         {
             return NotFound();
@@ -43,32 +44,34 @@ public class AssetsController : Controller
         return View(asset);
     }
 
-    // GET: ASSETS/Create
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(AssetPermissionCode.ASSETS_CREATE))]
     public IActionResult Create()
     {
         return View();
     }
 
-    // POST: ASSETS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Name,Description,Category,ConfidentialityLevel,Status,CreatedAt")] Asset asset)
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(AssetPermissionCode.ASSETS_CREATE))]
+    public async Task<IActionResult> Create([Bind("Name,Description,Category,ConfidentialityLevel,Status")] Asset asset)
     {
         if (ModelState.IsValid)
         {
+            asset.CreatedAt = DateTime.UtcNow;
+
             _context.Add(asset);
+
             await _context.SaveChangesAsync();
 
-            await _auditService.LogAsync("Створення активу", $"Створення активив: {asset.Name} (ID: {asset.Id})");
+            await _auditService.LogAsync("Створення активу", $"Створено актив: {asset.Name} (ID: {asset.Id})");
 
             return RedirectToAction(nameof(Index));
         }
+
         return View(asset);
     }
 
-    // GET: ASSETS/Edit/5
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(AssetPermissionCode.ASSETS_EDIT))]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -84,45 +87,42 @@ public class AssetsController : Controller
         return View(asset);
     }
 
-    // POST: ASSETS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Description,Category,ConfidentialityLevel,Status,CreatedAt")] Asset asset)
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(AssetPermissionCode.ASSETS_EDIT))]
+    public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Description,Category,ConfidentialityLevel,Status")] Asset model)
     {
-        if (id != asset.Id)
+        if (id != model.Id)
         {
             return NotFound();
         }
 
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            try
-            {
-                _context.Update(asset);
-
-                await _auditService.LogAsync("Редагування активу", $"Змінено актив: {asset.Name} (ID: {asset.Id})");
-
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!AssetExists(asset.Id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-            return RedirectToAction(nameof(Index));
+            return View(model);
         }
-        return View(asset);
+
+        var asset = await _context.Assets.FindAsync(id);
+
+        if (asset == null)
+        {
+            return NotFound();
+        }
+
+        asset.Name = model.Name;
+        asset.Description = model.Description;
+        asset.Category = model.Category;
+        asset.ConfidentialityLevel = model.ConfidentialityLevel;
+        asset.Status = model.Status;
+
+        await _context.SaveChangesAsync();
+
+        await _auditService.LogAsync("Редагування активу", $"Змінено актив: {asset.Name} (ID: {asset.Id})");
+
+        return RedirectToAction(nameof(Index));
     }
 
-    // GET: ASSETS/Delete/5
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(AssetPermissionCode.ASSETS_DELETE))]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -130,8 +130,7 @@ public class AssetsController : Controller
             return NotFound();
         }
 
-        var asset = await _context.Assets
-            .FirstOrDefaultAsync(m => m.Id == id);
+        var asset = await _context.Assets.FirstOrDefaultAsync(m => m.Id == id);
         if (asset == null)
         {
             return NotFound();
@@ -140,26 +139,34 @@ public class AssetsController : Controller
         return View(asset);
     }
 
-    // POST: ASSETS/Delete/5
+
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Policy = PermissionPolicy.Prefix + nameof(AssetPermissionCode.ASSETS_DELETE))]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var asset = await _context.Assets.FindAsync(id);
-        if (asset != null)
+        if (id == null)
         {
-            _context.Assets.Remove(asset);
-
-            await _context.SaveChangesAsync();
-
-            await _auditService.LogAsync("Видалення активу", $"Видалено актив: {asset.Name} (ID: {asset.Id})");
+            return NotFound();
         }
+
+        var asset = await _context.Assets.FindAsync(id);
+
+        if (asset == null)
+        {
+            return NotFound();
+        }
+
+        var assetId = asset.Id;
+        var assetName = asset.Name;
+
+        _context.Assets.Remove(asset);
+
+        await _context.SaveChangesAsync();
+
+        await _auditService.LogAsync("Видалення активу", $"Видалено актив: {assetName} (ID: {assetId})");
 
         return RedirectToAction(nameof(Index));
     }
 
-    private bool AssetExists(int? id)
-    {
-        return _context.Assets.Any(e => e.Id == id);
-    }
 }
