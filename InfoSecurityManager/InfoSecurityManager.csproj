@@ -8,9 +8,17 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Data\Migrations\**" />
+    <Compile Remove="Migrations\**" />
     <Compile Remove="Views\Home\**" />
+    <Content Remove="Data\Migrations\**" />
+    <Content Remove="Migrations\**" />
     <Content Remove="Views\Home\**" />
+    <EmbeddedResource Remove="Data\Migrations\**" />
+    <EmbeddedResource Remove="Migrations\**" />
     <EmbeddedResource Remove="Views\Home\**" />
+    <None Remove="Data\Migrations\**" />
+    <None Remove="Migrations\**" />
     <None Remove="Views\Home\**" />
   </ItemGroup>
 
@@ -39,8 +47,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Data\Migrations\" />
-    <Folder Include="Migrations\" />
     <Folder Include="wwwroot\lib\bootstrap-icons\font\" />
   </ItemGroup>
 
