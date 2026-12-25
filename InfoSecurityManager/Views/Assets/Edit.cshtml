@@ -1,3 +1,4 @@
+@using InfoSecurityManager.Constants.Enums
 @model InfoSecurityManager.Models.Asset
 
 @{
@@ -63,29 +64,21 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="ConfidentialityLevel"
-                       class="form-label">
-                    Рівень конфіденційності
-                </label>
-
-                <input asp-for="ConfidentialityLevel"
-                       class="form-control" />
-
-                <span asp-validation-for="ConfidentialityLevel"
-                      class="text-danger">
-                </span>
+                <label asp-for="ConfidentialityLevel" class="form-label">Рівень конфіденційності</label>
+                <select asp-for="ConfidentialityLevel"
+                        asp-items="Html.GetEnumSelectList<ConfidentialityLevel>()"
+                        class="form-select">
+                </select>
+                <span asp-validation-for="ConfidentialityLevel" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Status" class="form-label">
-                    Статус
-                </label>
-
-                <input asp-for="Status" class="form-control" />
-
-                <span asp-validation-for="Status"
-                      class="text-danger">
-                </span>
+                <label asp-for="Status" class="form-label">Статус</label>
+                <select asp-for="Status"
+                        asp-items="Html.GetEnumSelectList<AssetStatus>()"
+                        class="form-select">
+                </select>
+                <span asp-validation-for="Status" class="text-danger"></span>
             </div>
 
             <div class="mb-3">

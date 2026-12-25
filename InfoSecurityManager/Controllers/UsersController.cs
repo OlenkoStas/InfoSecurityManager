@@ -1,5 +1,4 @@
-﻿
-using InfoSecurityManager.Constants;
+﻿using InfoSecurityManager.Constants.Enums;
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Permissions.Definitions;
 using InfoSecurityManager.Permissions.Modules.Users;

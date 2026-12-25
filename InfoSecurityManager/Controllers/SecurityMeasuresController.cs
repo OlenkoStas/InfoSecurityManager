@@ -1,3 +1,4 @@
+using InfoSecurityManager.Constants.Enums;
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Models;
 using InfoSecurityManager.Permissions.Definitions;
@@ -55,6 +56,11 @@ public class SecurityMeasuresController : Controller
     [Authorize(Policy = PermissionPolicy.Prefix + nameof(SecurityMeasurePermissionCode.SECURITY_MEASURES_CREATE))]
     public async Task<IActionResult> Create([Bind("Name,Description,MeasureType,Status,PlannedDate,CompletedDate,ResponsiblePerson")] SecurityMeasure securityMeasure)
     {
+        if (!Enum.IsDefined(typeof(SecurityMeasureStatus), securityMeasure.Status))
+        {
+            ModelState.AddModelError(nameof(securityMeasure.Status), "Вибрано некоректний статус заходу безпеки.");
+        }
+
         if (!ModelState.IsValid)
         {
             return View(securityMeasure);
@@ -91,6 +97,11 @@ public class SecurityMeasuresController : Controller
     [Authorize(Policy = PermissionPolicy.Prefix + nameof(SecurityMeasurePermissionCode.SECURITY_MEASURES_EDIT))]
     public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Description,MeasureType,Status,PlannedDate,CompletedDate,ResponsiblePerson")] SecurityMeasure securityMeasure)
     {
+        if (!Enum.IsDefined(typeof(SecurityMeasureStatus), securityMeasure.Status))
+        {
+            ModelState.AddModelError(nameof(securityMeasure.Status), "Вибрано некоректний статус заходу безпеки.");
+        }
+
         if (id != securityMeasure.Id)
         {
             return NotFound();

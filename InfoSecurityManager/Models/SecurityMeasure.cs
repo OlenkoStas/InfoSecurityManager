@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using InfoSecurityManager.Constants.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace InfoSecurityManager.Models
 {
@@ -24,9 +25,7 @@ namespace InfoSecurityManager.Models
         [StringLength(50)]
         public string MeasureType { get; set; } = string.Empty;
 
-        [Required]
-        [StringLength(30)]
-        public string Status { get; set; } = "Заплановано";
+        public SecurityMeasureStatus Status { get; set; } = SecurityMeasureStatus.Planned;
 
         public DateTime? PlannedDate { get; set; }
 

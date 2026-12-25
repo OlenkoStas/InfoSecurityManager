@@ -1,4 +1,4 @@
-﻿namespace InfoSecurityManager.Constants
+﻿namespace InfoSecurityManager.Constants.Enums
 {
     public enum SystemRoles
     {

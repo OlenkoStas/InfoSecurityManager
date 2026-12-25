@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using InfoSecurityManager.Constants.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace InfoSecurityManager.Models
 {
@@ -31,23 +32,17 @@ namespace InfoSecurityManager.Models
         /// <summary>
         /// Тип інциденту
         /// </summary>
-        [Required]
-        [StringLength(50)]
-        public string IncidentType { get; set; } = string.Empty;
+        public IncidentType IncidentType { get; set; } = IncidentType.Other;
 
         /// <summary>
-        /// Рівень критичності
+        /// Рівень критичності інциденту
         /// </summary>
-        [Required]
-        [StringLength(30)]
-        public string Severity { get; set; } = "Низький";
+        public IncidentSeverity Severity { get; set; } = IncidentSeverity.Medium;
 
         /// <summary>
         /// Стан опрацювання
         /// </summary>
-        [Required]
-        [StringLength(30)]
-        public string Status { get; set; } = "Новий";
+        public IncidentStatus Status { get; set; } = IncidentStatus.New;
 
         /// <summary>
         /// Дата виявлення

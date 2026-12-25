@@ -1,5 +1,6 @@
 ﻿
 using InfoSecurityManager.Constants;
+using InfoSecurityManager.Constants.Enums;
 using InfoSecurityManager.Permissions.Modules.Incidents;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
