@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using InfoSecurityManager.Constants.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace InfoSecurityManager.Models
 {
@@ -35,16 +36,12 @@ namespace InfoSecurityManager.Models
         /// <summary>
         /// Рівень конфіденційності
         /// </summary>
-        [Required]
-        [StringLength(30)]
-        public string ConfidentialityLevel { get; set; } = "Загальний";
+        public ConfidentialityLevel ConfidentialityLevel { get; set; } = ConfidentialityLevel.Public;
 
         /// <summary>
         /// Поточний стан
         /// </summary>
-        [Required]
-        [StringLength(30)]
-        public string Status { get; set; } = "Активний";
+        public AssetStatus Status { get; set; } = AssetStatus.Active;
 
         /// <summary>
         /// Дата створення запису

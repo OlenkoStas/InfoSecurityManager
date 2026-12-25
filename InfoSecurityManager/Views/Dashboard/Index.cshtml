@@ -1,4 +1,6 @@
-﻿@{
+﻿@model InfoSecurityManager.ViewModels.Dashboard.DashboardViewModel
+
+@{
     ViewData["Title"] = "Панель управління";
 }
 
@@ -11,7 +13,7 @@
             <div class="card shadow-sm border-primary h-100">
                 <div class="card-body">
                     <h5 class="card-title">Інформаційні активи</h5>
-                    <h2 class="text-primary">@ViewBag.AssetsCount</h2>
+                    <h2 class="text-primary">@Model.AssetsCount</h2>
                     <a asp-controller="Assets" asp-action="Index"
                        class="btn btn-outline-primary btn-sm">
                         Переглянути
@@ -24,13 +26,13 @@
             <div class="card shadow-sm border-danger h-100">
                 <div class="card-body">
                     <h5 class="card-title">Інциденти</h5>
-                    <h2 class="text-danger">@ViewBag.IncidentsCount</h2>
+                    <h2 class="text-danger">@Model.IncidentsCount</h2>
                     <a asp-controller="Incidents" asp-action="Index"
                        class="btn btn-outline-danger btn-sm">
                         Переглянути
                     </a>
                     <p class="text-muted mb-2">
-                        Незакриті: @ViewBag.OpenIncidentsCount
+                        Незакриті: @Model.OpenIncidentsCount
                     </p>
                 </div>
             </div>
@@ -40,7 +42,7 @@
             <div class="card shadow-sm border-success h-100">
                 <div class="card-body">
                     <h5 class="card-title">Заходи безпеки</h5>
-                    <h2 class="text-success">@ViewBag.SecurityMeasuresCount</h2>
+                    <h2 class="text-success">@Model.SecurityMeasuresCount</h2>
                     <a asp-controller="SecurityMeasures" asp-action="Index"
                        class="btn btn-outline-success btn-sm">
                         Переглянути
@@ -53,11 +55,51 @@
             <div class="card shadow-sm border-info h-100">
                 <div class="card-body">
                     <h5 class="card-title">Журнал аудиту</h5>
-                    <h2 class="text-info">@ViewBag.AuditLogsCount</h2>
+                    <h2 class="text-info">@Model.AuditLogsCount</h2>
                     <a asp-controller="AuditLogs" asp-action="Index"
                        class="btn btn-outline-info btn-sm">
                         Переглянути
                     </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-4 mt-1">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-success h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Виконані заходи</h6>
+                    <h2 class="text-success">@Model.CompletedMeasuresCount</h2>
+                    <span class="text-muted small">
+                        Успішно завершені заходи безпеки
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-primary h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Заплановані заходи</h6>
+                    <h2 class="text-primary">@Model.PlannedMeasuresCount</h2>
+                    <span class="text-muted small">
+                        Заходи, що очікують виконання
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-danger h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Прострочені заходи</h6>
+                    <h2 class="text-danger">@Model.OverdueMeasuresCount</h2>
+                    <span class="text-muted small">
+                        Заходи з порушеним терміном виконання
+                    </span>
                 </div>
             </div>
         </div>

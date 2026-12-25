@@ -1,4 +1,5 @@
 
+using InfoSecurityManager.Constants.Enums;
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Models;
 using InfoSecurityManager.Permissions.Definitions;
@@ -54,6 +55,11 @@ public class IncidentsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,Title,Description,IncidentType,Severity,Status,DetectedAt,ResolvedAt,ReportedBy")] Incident incident)
     {
+        if (!Enum.IsDefined(typeof(IncidentStatus), incident.Status))
+        {
+            ModelState.AddModelError(nameof(incident.Status), "Вибрано некоректний статус інциденту.");
+        }
+
         if (ModelState.IsValid && (incident.AssetId == null || await _context.Assets.AnyAsync(a => a.Id == incident.AssetId)))
         {
             _context.Add(incident);
@@ -90,6 +96,11 @@ public class IncidentsController : Controller
         if (id != incident.Id)
         {
             return NotFound();
+        }
+
+        if (!Enum.IsDefined(typeof(IncidentStatus), incident.Status))
+        {
+            ModelState.AddModelError(nameof(incident.Status), "Вибрано некоректний статус інциденту.");
         }
 
         if (ModelState.IsValid)

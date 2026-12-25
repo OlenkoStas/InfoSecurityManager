@@ -1,4 +1,5 @@
 
+using InfoSecurityManager.Constants.Enums;
 using InfoSecurityManager.Data;
 using InfoSecurityManager.Models;
 using InfoSecurityManager.Permissions.Definitions;
@@ -55,6 +56,16 @@ public class AssetsController : Controller
     [Authorize(Policy = PermissionPolicy.Prefix + nameof(AssetPermissionCode.ASSETS_CREATE))]
     public async Task<IActionResult> Create([Bind("Name,Description,Category,ConfidentialityLevel,Status")] Asset asset)
     {
+        if (!Enum.IsDefined(typeof(AssetStatus), asset.Status))
+        {
+            ModelState.AddModelError(nameof(asset.Status), "Вибрано некоректний статус активу.");
+        }
+
+        if (!Enum.IsDefined(typeof(ConfidentialityLevel), asset.ConfidentialityLevel))
+        {
+            ModelState.AddModelError(nameof(asset.ConfidentialityLevel), "Вибрано некоректний рівень конфіденційності активу.");
+        }
+
         if (ModelState.IsValid)
         {
             asset.CreatedAt = DateTime.UtcNow;
@@ -95,6 +106,16 @@ public class AssetsController : Controller
         if (id != model.Id)
         {
             return NotFound();
+        }
+
+        if (!Enum.IsDefined(typeof(AssetStatus), model.Status))
+        {
+            ModelState.AddModelError(nameof(model.Status), "Вибрано некоректний статус активу.");
+        }
+
+        if (!Enum.IsDefined(typeof(ConfidentialityLevel), model.ConfidentialityLevel))
+        {
+            ModelState.AddModelError(nameof(model.ConfidentialityLevel), "Вибрано некоректний рівень конфіденційності активу.");
         }
 
         if (!ModelState.IsValid)

@@ -1,8 +1,8 @@
 @model IEnumerable<InfoSecurityManager.Models.Asset>
 
+@using InfoSecurityManager.Extensions
 @using InfoSecurityManager.Permissions.Definitions
 @using InfoSecurityManager.Permissions.Modules.Assets
-@using InfoSecurityManager.Permissions.Modules.Incidents
 @using Microsoft.AspNetCore.Authorization
 
 @inject IAuthorizationService AuthorizationService
@@ -60,11 +60,11 @@
                     </td>
 
                     <td>
-                        @item.ConfidentialityLevel
+                        @item.ConfidentialityLevel.GetDisplayName()
                     </td>
 
                     <td>
-                        @item.Status
+                        @item.Status.GetDisplayName()
                     </td>
 
                     <td>

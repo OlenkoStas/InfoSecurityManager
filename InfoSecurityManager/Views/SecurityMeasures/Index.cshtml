@@ -1,3 +1,7 @@
+@using InfoSecurityManager.Constants.Enums
+@using System.ComponentModel.DataAnnotations
+@using InfoSecurityManager.Extensions
+
 @model IEnumerable<InfoSecurityManager.Models.SecurityMeasure>
 
 @using InfoSecurityManager.Permissions.Definitions
@@ -50,7 +54,7 @@
                     <td><strong>@item.Name</strong></td>
                     <td>@item.Description</td>
                     <td>@item.MeasureType</td>
-                    <td>@item.Status</td>
+                    <td>@item.Status.GetDisplayName()</td>
                     <td>
                         @(item.PlannedDate?.ToString("dd.MM.yyyy") ?? "—")
                     </td>

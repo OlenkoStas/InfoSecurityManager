@@ -1,3 +1,4 @@
+@using InfoSecurityManager.Constants.Enums
 @model InfoSecurityManager.Models.SecurityMeasure
 
 @{
@@ -49,10 +50,11 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="Status" class="form-label">
-                    Статус
-                </label>
-                <input asp-for="Status" class="form-control" />
+                <label asp-for="Status" class="form-label">Статус</label>
+                <select asp-for="Status"
+                        asp-items="Html.GetEnumSelectList<SecurityMeasureStatus>()"
+                        class="form-select">
+                </select>
                 <span asp-validation-for="Status" class="text-danger"></span>
             </div>
 

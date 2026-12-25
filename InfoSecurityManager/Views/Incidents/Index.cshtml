@@ -1,3 +1,4 @@
+@using InfoSecurityManager.Extensions
 @model IEnumerable<InfoSecurityManager.Models.Incident>
 
 @{
@@ -61,7 +62,7 @@
                 @Html.DisplayFor(model => item.Severity)
             </td>
             <td>
-                @Html.DisplayFor(model => item.Status)
+                @item.Status.GetDisplayName()
             </td>
             <td>
                 @Html.DisplayFor(model => item.DetectedAt)

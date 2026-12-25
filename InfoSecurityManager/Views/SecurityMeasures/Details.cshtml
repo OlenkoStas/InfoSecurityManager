@@ -1,5 +1,5 @@
 @model InfoSecurityManager.Models.SecurityMeasure
-
+@using InfoSecurityManager.Extensions
 @using InfoSecurityManager.Permissions.Definitions
 @using InfoSecurityManager.Permissions.Modules.SecurityMeasures
 @using Microsoft.AspNetCore.Authorization
@@ -37,7 +37,7 @@
             <dd class="col-sm-9">@Model.MeasureType</dd>
 
             <dt class="col-sm-3">Статус</dt>
-            <dd class="col-sm-9">@Model.Status</dd>
+            <dd class="col-sm-9">@Model.Status.GetDisplayName()</dd>
 
             <dt class="col-sm-3">Планова дата</dt>
             <dd class="col-sm-9">

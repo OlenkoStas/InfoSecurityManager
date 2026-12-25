@@ -1,5 +1,6 @@
 @model InfoSecurityManager.Models.Asset
 
+@using InfoSecurityManager.Extensions
 @using InfoSecurityManager.Permissions.Definitions
 @using InfoSecurityManager.Permissions.Modules.Assets
 @using Microsoft.AspNetCore.Authorization
@@ -37,10 +38,10 @@
             <dd class="col-sm-9">@Model.Category</dd>
 
             <dt class="col-sm-3">Рівень конфіденційності</dt>
-            <dd class="col-sm-9">@Model.ConfidentialityLevel</dd>
+            <dd class="col-sm-9">@Model.ConfidentialityLevel.GetDisplayName()</dd>
 
             <dt class="col-sm-3">Статус</dt>
-            <dd class="col-sm-9">@Model.Status</dd>
+            <dd class="col-sm-9">@Model.Status.GetDisplayName()</dd>
 
             <dt class="col-sm-3">Дата створення</dt>
             <dd class="col-sm-9">
